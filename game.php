@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Santa's Workshop | Play</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/game.css">
+
+    <script src="js/game.js" defer></script>
+</head>
+
+<body>
+
+    <header class="game-header">
+        <h1>Santa's Workshop</h1>
+        <p>Restore the magic of Christmas, one tile at a time.</p>
+    </header>
+
+    <main class="game-container">
+
+        <section class="game-settings">
+            <h2>Puzzle Settings</h2>
+
+            <label for="puzzle-mode">Puzzle Mode</label>
+            <select id="puzzle-mode">
+                <option value="village">Christmas Village</option>
+                <option value="workshop">Santa's Workshop</option>
+                <option value="forest">Enchanted Forest</option>
+            </select>
+
+            <label for="board-size">Board Size</label>
+            <select id="board-size">
+                <option value="3">3 x 3</option>
+                <option value="4" selected>4 x 4</option>
+                <option value="6">6 x 6</option>
+                <option value="8">8 x 8</option>
+                <option value="10">10 x 10</option>
+            </select>
+
+            <button id="start-button">Start Game</button>
+            <button id="reset-button" disabled>Reset Puzzle</button>
+        </section>
+
+        <section class="game-area">
+            <h2>Sliding Puzzle</h2>
+
+            <div class="game-stats">
+                <div>
+                    <span>Time</span>
+                    <strong id="timer">00:00</strong>
+                </div>
+
+                <div>
+                    <span>Moves</span>
+                    <strong id="move-count">0</strong>
+                </div>
+
+                <div>
+                    <span>Difficulty</span>
+                    <strong id="difficulty">Easy</strong>
+                </div>
+            </div>
+
+            <div id="puzzle-board"></div>
+
+            <p id="game-status" role="status">
+                Select your settings and start the game.
+            </p>
+        </section>
+
+        <section class="game-assistance">
+            <h2>Holiday Magic</h2>
+
+            <p>Magic Points: <span id="magic-points">0</span></p>
+
+            <button id="hint-button" disabled>Hint</button>
+            <button id="preview-button" disabled>Preview Image</button>
+        </section>
+
+    </main>
+
+</body>
+</html>

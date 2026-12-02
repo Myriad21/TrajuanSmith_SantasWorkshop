@@ -1,0 +1,200 @@
+/* Gameplay color palette */
+
+:root {
+    --pine-green: #163D30;
+    --christmas-red: #A62C2B;
+    --festive-gold: #E6C36A;
+    --snow-white: #F5F7F5;
+    --midnight-green: #0D211B;
+}
+
+/* Basic page styling */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--midnight-green);
+    color: var(--snow-white);
+    min-height: 100vh;
+}
+
+/* Game header */
+
+.game-header {
+    text-align: center;
+    padding: 25px 20px;
+    background-color: var(--pine-green);
+    border-bottom: 2px solid var(--festive-gold);
+}
+
+.game-header h1 {
+    margin: 0;
+    font-size: 36px;
+    color: var(--festive-gold);
+}
+
+.game-header p {
+    margin: 10px 0 0;
+}
+
+/* Main gameplay layout */
+
+.game-container {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 250px;
+    gap: 20px;
+    max-width: 1500px;
+    margin: 30px auto;
+    padding: 0 20px;
+    align-items: start;
+}
+
+/* Gameplay panels */
+
+.game-settings,
+.game-area,
+.game-assistance {
+    background-color: var(--pine-green);
+    border: 1px solid var(--festive-gold);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.game-container h2 {
+    margin-top: 0;
+    color: var(--festive-gold);
+    text-align: center;
+    font-size: 22px;
+}
+
+/* Settings and assistance controls */
+
+.game-settings label {
+    display: block;
+    margin: 15px 0 8px;
+}
+
+.game-container select,
+.game-container button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.game-container select {
+    background-color: var(--snow-white);
+    color: var(--midnight-green);
+    border: 1px solid var(--festive-gold);
+}
+
+.game-container button {
+    margin-top: 12px;
+    background-color: var(--christmas-red);
+    color: var(--snow-white);
+    border: 1px solid var(--festive-gold);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.game-container button:hover:not(:disabled) {
+    background-color: #C43B39;
+}
+
+.game-container button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.game-container button:focus-visible,
+.game-container select:focus-visible {
+    outline: 3px solid var(--festive-gold);
+    outline-offset: 3px;
+}
+
+/* Game statistics */
+
+.game-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.game-stats > div {
+    background-color: var(--midnight-green);
+    padding: 12px 6px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.game-stats span {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.game-stats strong {
+    font-size: 20px;
+    color: var(--festive-gold);
+}
+
+/* Puzzle board */
+
+#puzzle-board {
+    display: grid;
+    width: 100%;
+    max-width: 550px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    background-color: var(--midnight-green);
+    border: 2px solid var(--festive-gold);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#game-status {
+    text-align: center;
+    margin: 20px 0 0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+    .game-container {
+        grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .game-assistance {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .game-container {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px;
+        margin: 15px auto;
+    }
+
+    .game-header h1 {
+        font-size: 28px;
+    }
+
+    .game-stats strong {
+        font-size: 16px;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .game-container button {
+        transition: none;
+    }
+}
