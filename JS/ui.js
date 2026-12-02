@@ -26,3 +26,7 @@ function renderBoard(board, size) {
         puzzleBoard.appendChild(tileElement);
     });
 }
+
+function updateMoveCounter(moves) {
+    document.getElementById("move-count").textContent = moves;
+}
