@@ -1,0 +1,28 @@
+function renderBoard(board, size) {
+    const puzzleBoard = document.getElementById("puzzle-board");
+
+    puzzleBoard.innerHTML = "";
+
+    puzzleBoard.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+    puzzleBoard.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+
+    board.forEach((tile, index) => {
+        const tileElement = document.createElement("button");
+
+        tileElement.type = "button";
+        tileElement.classList.add("puzzle-tile");
+        tileElement.dataset.index = index;
+        tileElement.dataset.value = tile;
+
+        if (tile === 0) {
+            tileElement.classList.add("empty-tile");
+            tileElement.disabled = true;
+            tileElement.setAttribute("aria-label", "Empty space");
+        } else {
+            tileElement.textContent = tile;
+            tileElement.setAttribute("aria-label", `Tile ${tile}`);
+        }
+
+        puzzleBoard.appendChild(tileElement);
+    });
+}

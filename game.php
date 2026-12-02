@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/game.css">
 
-    <script src="js/game.js" defer></script>
+    <script src="JS/puzzle.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="JS/game.js" defer></script>
 </head>
 
 <body>

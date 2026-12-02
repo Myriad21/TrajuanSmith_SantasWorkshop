@@ -163,6 +163,54 @@ body {
     margin: 20px 0 0;
 }
 
+/* Puzzle tiles */
+
+#puzzle-board {
+    gap: 2px;
+    padding: 3px;
+}
+
+#puzzle-board .puzzle-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    background-color: var(--pine-green);
+    color: var(--festive-gold);
+
+    border: 1px solid var(--festive-gold);
+    border-radius: 4px;
+
+    font-size: clamp(12px, 2vw, 24px);
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#puzzle-board .puzzle-tile:hover:not(:disabled) {
+    background-color: #245B48;
+}
+
+#puzzle-board .puzzle-tile:focus-visible {
+    outline: 2px solid var(--snow-white);
+    outline-offset: -3px;
+}
+
+#puzzle-board .empty-tile {
+    background-color: var(--midnight-green);
+    border: none;
+    cursor: default;
+    opacity: 1;
+}
+
 /* Responsive layout */
 
 @media (max-width: 1000px) {
