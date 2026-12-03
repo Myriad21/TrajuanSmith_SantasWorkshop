@@ -42,8 +42,19 @@
                 <option value="10">10 x 10</option>
             </select>
 
-            <button id="start-button">Start Game</button>
+            <label for="difficulty-mode">Difficulty Mode</label>
+            <select id="difficulty-mode">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+                <option value="adaptive" selected>Adaptive</option>
+            </select>
+
+            <button id="shuffle-button">Shuffle & Play</button>
+
             <button id="reset-button" disabled>Reset Puzzle</button>
+
+            <button id="abandon-button" disabled>Abandon Puzzle</button>
         </section>
 
         <section class="game-area">
@@ -69,7 +80,7 @@
             <div id="puzzle-board"></div>
 
             <p id="game-status" role="status">
-                Select your settings and start the game.
+                Select your settings and study the puzzle before shuffling.
             </p>
         </section>
 

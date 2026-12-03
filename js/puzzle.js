@@ -86,3 +86,84 @@ function moveTile(board, tileIndex, size) {
     return updatedBoard;
 }
 
+function isSolved(board, size) {
+    if (!validateBoardState(board, size)) {
+        return false;
+    }
+
+    for (let i = 0; i < board.length - 1; i++) {
+        if (board[i] !== i + 1) {
+            return false;
+        }
+    }
+
+    return board[board.length - 1] === 0;
+}
+
+function shuffleBoard(size, shuffleCount = size * size * 3) {
+    if (
+        ![3, 4, 6, 8, 10].includes(size) ||
+        !Number.isInteger(shuffleCount) ||
+        shuffleCount < 1
+    ) {
+        throw new Error("Invalid shuffle configuration.");
+    }
+
+    let board = generateSolvedBoard(size);
+
+    const shuffleHistory = [];
+
+    let previousDirection = null;
+
+    for (let i = 0; i < shuffleCount; i++) {
+        let emptyIndex = board.indexOf(0);
+
+        const row = Math.floor(emptyIndex / size);
+        const col = emptyIndex % size;
+
+        const directions = [
+            { step: -1, distance: col },
+            { step: 1, distance: size - 1 - col },
+            { step: -size, distance: row },
+            { step: size, distance: size - 1 - row }
+        ];
+
+        const availableDirections = directions.filter(
+            direction =>
+                direction.distance > 0 &&
+                direction.step !== -previousDirection
+        );
+
+        const direction = availableDirections[
+            Math.floor(Math.random() * availableDirections.length)
+        ];
+
+        const distance =
+            Math.floor(Math.random() * direction.distance) + 1;
+
+        for (let j = 0; j < distance; j++) {
+            const nextIndex = emptyIndex + direction.step;
+
+            board = moveTile(board, nextIndex, size);
+
+            shuffleHistory.push(emptyIndex);
+
+            emptyIndex = nextIndex;
+        }
+
+        previousDirection = direction.step;
+    }
+
+    if (isSolved(board, size)) {
+        const emptyIndex = board.indexOf(0);
+
+        board = moveTile(board, emptyIndex - 1, size);
+
+        shuffleHistory.push(emptyIndex);
+    }
+
+    return {
+        board: board,
+        solutionPath: [...shuffleHistory].reverse()
+    };
+}

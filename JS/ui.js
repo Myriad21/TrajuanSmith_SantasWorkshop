@@ -30,3 +30,31 @@ function renderBoard(board, size) {
 function updateMoveCounter(moves) {
     document.getElementById("move-count").textContent = moves;
 }
+
+function updateDifficultyDisplay(difficultyName) {
+    document.getElementById("difficulty").textContent =
+        difficultyName;
+}
+
+function updateGameControls() {
+    const isPlaying =
+        gameState.status === "playing";
+
+    document.getElementById("board-size").disabled =
+        isPlaying;
+
+    document.getElementById("puzzle-mode").disabled =
+        isPlaying;
+
+    document.getElementById("difficulty-mode").disabled =
+        isPlaying;
+
+    document.getElementById("shuffle-button").disabled =
+        gameState.status !== "ready";
+
+    document.getElementById("reset-button").disabled =
+        !isPlaying;
+
+    document.getElementById("abandon-button").disabled =
+        !isPlaying;
+}

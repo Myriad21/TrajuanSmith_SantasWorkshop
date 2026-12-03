@@ -2,45 +2,110 @@ const gameState = {
     boardSize: 4,
     board: [],
     initialBoard: [],
+    solutionPath: [],
     emptyIndex: null,
     moves: 0,
     elapsedTime: 0,
-    difficulty: 2,
+    difficultyMode: "adaptive",
+    difficulty: "easy",
+    adaptiveDifficulty: "easy",
     puzzleMode: "village",
-    status: "idle"
+    status: "ready"
 };
 
 const difficultyLevels = {
-    1: { boardSize: 3, name: "Beginner" },
-    2: { boardSize: 4, name: "Easy" },
-    3: { boardSize: 6, name: "Medium" },
-    4: { boardSize: 8, name: "Hard" },
-    5: { boardSize: 10, name: "Expert" }
+    easy: {
+        name: "Easy",
+        shuffleMultiplier: 2,
+        hintLimit: 5,
+        previewLimit: 3
+    },
+
+    normal: {
+        name: "Normal",
+        shuffleMultiplier: 4,
+        hintLimit: 3,
+        previewLimit: 2
+    },
+
+    hard: {
+        name: "Hard",
+        shuffleMultiplier: 8,
+        hintLimit: 1,
+        previewLimit: 1
+    }
 };
 
 function initializeGame() {
-    const board = generateSolvedBoard(gameState.boardSize);
+    if (gameState.status === "playing") {
+        return;
+    }
 
-    if (!validateBoardState(board, gameState.boardSize)) {
-        console.error("Invalid puzzle board generated.");
+    gameState.boardSize = Number(
+        document.getElementById("board-size").value
+    );
 
+    gameState.puzzleMode =
+        document.getElementById("puzzle-mode").value;
+
+    gameState.difficultyMode =
+        document.getElementById("difficulty-mode").value;
+
+    gameState.difficulty = getSelectedDifficulty();
+
+    gameState.board = generateSolvedBoard(
+        gameState.boardSize
+    );
+
+    gameState.initialBoard = [];
+    gameState.solutionPath = [];
+
+    gameState.emptyIndex = gameState.board.indexOf(0);
+
+    gameState.moves = 0;
+    gameState.elapsedTime = 0;
+
+    gameState.status = "ready";
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateMoveCounter(0);
+
+    updateDifficultyDisplay(
+        difficultyLevels[gameState.difficulty].name
+    );
+
+    document.getElementById("timer").textContent =
+        "00:00";
+
+    document.getElementById("game-status").textContent =
+        "Study the puzzle before shuffling.";
+
+    updateGameControls();
+}
+
+function getSelectedDifficulty() {
+    const selectedMode =
+        document.getElementById("difficulty-mode").value;
+
+    if (selectedMode === "adaptive") {
+        return gameState.adaptiveDifficulty;
+    }
+
+    return selectedMode;
+}
+
+function handleTileClick(tileIndex) {
+    if (gameState.status !== "playing") {
         document.getElementById("game-status").textContent =
-            "Unable to initialize puzzle.";
+            "Shuffle the puzzle to begin playing.";
 
         return;
     }
 
-    gameState.board = board;
-
-    gameState.emptyIndex = gameState.board.indexOf(0);
-
-    renderBoard(gameState.board, gameState.boardSize);
-
-    console.log("Game initialized:", gameState);
-    console.log("Board validation passed.");
-}
-
-function handleTileClick(tileIndex) {
     const selectedTile = gameState.board[tileIndex];
 
     const updatedBoard = moveTile(
@@ -78,6 +143,94 @@ function handleTileClick(tileIndex) {
     }
 }
 
+function shuffleAndPlay() {
+    if (gameState.status !== "ready") {
+        return;
+    }
+
+    const difficultyConfig =
+        difficultyLevels[gameState.difficulty];
+
+    const shuffleCount =
+        gameState.boardSize *
+        difficultyConfig.shuffleMultiplier;
+
+    const result = shuffleBoard(
+        gameState.boardSize,
+        shuffleCount
+    );
+
+    gameState.board = [...result.board];
+    gameState.initialBoard = [...result.board];
+    gameState.solutionPath = [...result.solutionPath];
+
+    gameState.emptyIndex = gameState.board.indexOf(0);
+
+    gameState.moves = 0;
+    gameState.elapsedTime = 0;
+
+    gameState.status = "playing";
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateMoveCounter(0);
+
+    document.getElementById("timer").textContent =
+        "00:00";
+
+    document.getElementById("game-status").textContent =
+        "Puzzle started! Slide the tiles into their correct positions.";
+
+    updateGameControls();
+}
+
+function resetPuzzle() {
+    if (gameState.status !== "playing") {
+        return;
+    }
+
+    gameState.board = [...gameState.initialBoard];
+
+    gameState.emptyIndex = gameState.board.indexOf(0);
+
+    gameState.moves = 0;
+    gameState.elapsedTime = 0;
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateMoveCounter(0);
+
+    document.getElementById("timer").textContent =
+        "00:00";
+
+    document.getElementById("game-status").textContent =
+        "Puzzle reset to its original shuffled state.";
+}
+
+function abandonPuzzle() {
+    if (gameState.status !== "playing") {
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Abandon your current puzzle?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    gameState.status = "abandoned";
+
+    initializeGame();
+}
+
 document.getElementById("puzzle-board").addEventListener(
     "click",
     function (event) {
@@ -91,6 +244,36 @@ document.getElementById("puzzle-board").addEventListener(
 
         handleTileClick(tileIndex);
     }
+);
+
+document.getElementById("board-size").addEventListener(
+    "change",
+    initializeGame
+);
+
+document.getElementById("puzzle-mode").addEventListener(
+    "change",
+    initializeGame
+);
+
+document.getElementById("difficulty-mode").addEventListener(
+    "change",
+    initializeGame
+);
+
+document.getElementById("shuffle-button").addEventListener(
+    "click",
+    shuffleAndPlay
+);
+
+document.getElementById("reset-button").addEventListener(
+    "click",
+    resetPuzzle
+);
+
+document.getElementById("abandon-button").addEventListener(
+    "click",
+    abandonPuzzle
 );
 
 initializeGame();
