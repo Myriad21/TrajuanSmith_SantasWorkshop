@@ -6,6 +6,9 @@ function renderBoard(board, size) {
     puzzleBoard.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
     puzzleBoard.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
 
+    const emptyIndex = board.indexOf(0);
+    const isPlaying = gameState.status === "playing";
+    
     board.forEach((tile, index) => {
         const tileElement = document.createElement("button");
 
@@ -20,7 +23,21 @@ function renderBoard(board, size) {
             tileElement.setAttribute("aria-label", "Empty space");
         } else {
             tileElement.textContent = tile;
-            tileElement.setAttribute("aria-label", `Tile ${tile}`);
+
+            const isMovable =
+                isPlaying &&
+                isLegalMove(index, emptyIndex, size);
+
+            if (isMovable) {
+                tileElement.classList.add("movable-tile");
+            }
+
+            tileElement.setAttribute(
+                "aria-label",
+                isMovable
+                    ? `Tile ${tile}, movable`
+                    : `Tile ${tile}`
+            );
         }
 
         puzzleBoard.appendChild(tileElement);
