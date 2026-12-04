@@ -1,3 +1,29 @@
+const puzzleImages = {
+    village: "assets/images/puzzles/village.png",
+    workshop: "assets/images/puzzles/workshop.png",
+    forest: "assets/images/puzzles/reindeer.png"
+};
+
+function applyTileImage(tileElement, tile, size) {
+    const imagePath = puzzleImages[gameState.puzzleMode];
+
+    const originalIndex = tile - 1;
+
+    const originalRow = Math.floor(originalIndex / size);
+    const originalCol = originalIndex % size;
+
+    const positionX = (originalCol / (size - 1)) * 100;
+    const positionY = (originalRow / (size - 1)) * 100;
+
+    tileElement.style.backgroundImage = `url("${imagePath}")`;
+
+    tileElement.style.backgroundSize =
+        `${size * 100}% ${size * 100}%`;
+
+    tileElement.style.backgroundPosition =
+        `${positionX}% ${positionY}%`;
+}
+
 function renderBoard(board, size) {
     const puzzleBoard = document.getElementById("puzzle-board");
 
@@ -22,7 +48,15 @@ function renderBoard(board, size) {
             tileElement.disabled = true;
             tileElement.setAttribute("aria-label", "Empty space");
         } else {
-            tileElement.textContent = tile;
+            applyTileImage(tileElement, tile, size);
+
+            const tileNumber = document.createElement("span");
+
+            tileNumber.classList.add("tile-number");
+
+            tileNumber.textContent = tile;
+
+            tileElement.appendChild(tileNumber);
 
             const isMovable =
                 isPlaying &&
