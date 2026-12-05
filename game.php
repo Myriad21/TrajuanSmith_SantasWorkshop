@@ -8,11 +8,19 @@
 
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/animations.css">
 
-    <script src="js/game.js" defer></script>
+    <script src="JS/puzzle.js" defer></script>
+    <script src="JS/ui.js" defer></script>
+    <script src="JS/timer.js" defer></script>
+    <script src="JS/effects.js" defer></script>
+    <script src="JS/game.js" defer></script>
 </head>
 
 <body>
+
+    <div id="snow-container" aria-hidden="true"></div>
+
 
     <header class="game-header">
         <h1>Santa's Workshop</h1>
@@ -40,8 +48,19 @@
                 <option value="10">10 x 10</option>
             </select>
 
-            <button id="start-button">Start Game</button>
+            <label for="difficulty-mode">Difficulty Mode</label>
+            <select id="difficulty-mode">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+                <option value="adaptive" selected>Adaptive</option>
+            </select>
+
+            <button id="shuffle-button">Shuffle & Play</button>
+
             <button id="reset-button" disabled>Reset Puzzle</button>
+
+            <button id="abandon-button" disabled>Abandon Puzzle</button>
         </section>
 
         <section class="game-area">
@@ -67,7 +86,7 @@
             <div id="puzzle-board"></div>
 
             <p id="game-status" role="status">
-                Select your settings and start the game.
+                Select your settings and study the puzzle before shuffling.
             </p>
         </section>
 
@@ -81,6 +100,55 @@
         </section>
 
     </main>
+
+    <dialog id="victory-modal"
+            aria-labelledby="victory-title"
+            aria-describedby="victory-description">
+
+        <div id="confetti-container" aria-hidden="true"></div>
+
+        <div class="victory-content">
+
+            <div class="victory-icon" aria-hidden="true">
+                🏆
+            </div>
+
+            <h2 id="victory-title">
+                Puzzle Complete!
+            </h2>
+
+            <p id="victory-description">
+                You've restored a little more Christmas magic!
+            </p>
+
+            <div class="victory-stats">
+
+                <div>
+                    <span>Completion Time</span>
+                    <strong id="victory-time">00:00</strong>
+                </div>
+
+                <div>
+                    <span>Total Moves</span>
+                    <strong id="victory-moves">0</strong>
+                </div>
+
+                <div>
+                    <span>Difficulty</span>
+                    <strong id="victory-difficulty">Easy</strong>
+                </div>
+
+            </div>
+
+            <h3 id="victory-mode"></h3>
+
+            <button id="dismiss-victory" type="button" disabled>
+                Congratulations!
+            </button>
+
+        </div>
+
+    </dialog>
 
 </body>
 </html>
