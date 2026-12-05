@@ -42,6 +42,9 @@ function initializeGame() {
         return;
     }
 
+    stopSnowfall();
+    hideVictoryModal();
+
     gameState.boardSize = Number(
         document.getElementById("board-size").value
     );
@@ -187,6 +190,7 @@ function shuffleAndPlay() {
     updateMoveCounter(0);
 
     startTimer();
+    startSnowfall();
 
     document.getElementById("game-status").textContent =
         "Puzzle started! Slide the tiles into their correct positions.";
@@ -252,6 +256,7 @@ function completeGame() {
     gameState.status = "completed";
 
     stopTimer();
+    stopSnowfall();
 
     gameState.completionResult = {
         puzzleMode: gameState.puzzleMode,
@@ -272,6 +277,9 @@ function completeGame() {
 
     document.getElementById("game-status").textContent =
         "Congratulations! You completed the puzzle!";
+
+    showVictoryModal(gameState.completionResult);
+    playVictoryConfetti();
 }
 
 document.getElementById("puzzle-board").addEventListener(

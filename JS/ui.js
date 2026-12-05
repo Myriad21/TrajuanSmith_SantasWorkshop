@@ -1,3 +1,7 @@
+let victoryDismissAllowed = false;
+
+let victoryDismissTimeout = null;
+
 const puzzleImages = {
     village: "assets/images/puzzles/village.png",
     workshop: "assets/images/puzzles/workshop.png",
@@ -137,3 +141,92 @@ function updateTimerDisplay(seconds) {
     document.getElementById("timer").textContent =
         `${formattedMinutes}:${formattedSeconds}`;
 }
+
+function showVictoryModal(result) {
+    const modal =
+        document.getElementById("victory-modal");
+
+    const dismissButton =
+        document.getElementById("dismiss-victory");
+
+    const puzzleNames = {
+        village: "Christmas Village",
+        workshop: "Santa's Workshop",
+        forest: "Enchanted Forest"
+    };
+
+    if (modal.open) {
+        return;
+    }
+
+    document.getElementById("victory-time").textContent =
+        document.getElementById("timer").textContent;
+
+    document.getElementById("victory-moves").textContent =
+        result.moves;
+
+    document.getElementById(
+        "victory-difficulty"
+    ).textContent =
+        document.getElementById("difficulty").textContent;
+
+    document.getElementById("victory-mode").textContent =
+        `${puzzleNames[result.puzzleMode]} Restored!`;
+
+    victoryDismissAllowed = false;
+
+    dismissButton.disabled = true;
+
+    dismissButton.textContent = "Congratulations!";
+
+    modal.showModal();
+
+    victoryDismissTimeout = setTimeout(function () {
+        victoryDismissAllowed = true;
+
+        dismissButton.disabled = false;
+
+        dismissButton.textContent =
+            "Click anywhere to dismiss";
+
+    }, 2000);
+}
+
+function hideVictoryModal() {
+    const modal =
+        document.getElementById("victory-modal");
+
+    if (victoryDismissTimeout !== null) {
+        clearTimeout(victoryDismissTimeout);
+
+        victoryDismissTimeout = null;
+    }
+
+    victoryDismissAllowed = false;
+
+    if (modal.open) {
+        modal.close();
+    }
+
+    clearConfetti();
+}
+
+document.getElementById("victory-modal")
+    .addEventListener("click", function () {
+
+        if (victoryDismissAllowed) {
+            hideVictoryModal();
+        }
+
+    });
+
+document.getElementById("victory-modal")
+    .addEventListener("cancel", function (event) {
+
+        event.preventDefault();
+
+        if (victoryDismissAllowed) {
+            hideVictoryModal();
+        }
+
+    });

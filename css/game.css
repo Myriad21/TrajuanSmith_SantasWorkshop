@@ -282,6 +282,132 @@ body {
     background-color: var(--midnight-green);
 }
 
+/* Victory pop-up */
+
+#victory-modal {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+    max-height: none;
+
+    margin: 0;
+    padding: 15px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--snow-white);
+}
+
+#victory-modal[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#victory-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+.victory-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 500px;
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 30px 20px;
+
+    background-color: var(--pine-green);
+
+    border: 2px solid var(--festive-gold);
+    border-radius: 16px;
+
+    text-align: center;
+
+    box-shadow:
+        0 0 40px rgba(230, 195, 106, 0.25);
+}
+
+.victory-icon {
+    font-size: 65px;
+    margin-bottom: 10px;
+}
+
+.victory-content h2 {
+    color: var(--festive-gold);
+    font-size: 32px;
+    margin: 10px 0;
+}
+
+.victory-content h3 {
+    color: var(--festive-gold);
+    margin-top: 25px;
+}
+
+.victory-stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.victory-stats > div {
+    padding: 15px 5px;
+
+    background-color: var(--midnight-green);
+    border-radius: 8px;
+}
+
+.victory-stats span {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.victory-stats strong {
+    display: block;
+    color: var(--festive-gold);
+    font-size: clamp(14px, 3vw, 24px);
+}
+
+#dismiss-victory {
+    width: 100%;
+
+    margin-top: 20px;
+    padding: 12px;
+
+    background: transparent;
+
+    border: 1px solid var(--festive-gold);
+    border-radius: 6px;
+
+    color: var(--snow-white);
+
+    cursor: pointer;
+}
+
+#dismiss-victory:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+#dismiss-victory:focus-visible {
+    outline: 2px solid var(--festive-gold);
+    outline-offset: 4px;
+}
+
+
 /* Responsive layout */
 
 @media (max-width: 1000px) {
@@ -307,6 +433,20 @@ body {
 
     .game-stats strong {
         font-size: 16px;
+    }
+}
+
+@media (max-width: 450px) {
+    .victory-content {
+        padding: 20px 12px;
+    }
+
+    .victory-content h2 {
+        font-size: 25px;
+    }
+
+    .victory-stats {
+        gap: 5px;
     }
 }
 

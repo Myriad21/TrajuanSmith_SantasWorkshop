@@ -8,14 +8,19 @@
 
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/animations.css">
 
     <script src="JS/puzzle.js" defer></script>
     <script src="JS/ui.js" defer></script>
     <script src="JS/timer.js" defer></script>
+    <script src="JS/effects.js" defer></script>
     <script src="JS/game.js" defer></script>
 </head>
 
 <body>
+
+    <div id="snow-container" aria-hidden="true"></div>
+
 
     <header class="game-header">
         <h1>Santa's Workshop</h1>
@@ -95,6 +100,55 @@
         </section>
 
     </main>
+
+    <dialog id="victory-modal"
+            aria-labelledby="victory-title"
+            aria-describedby="victory-description">
+
+        <div id="confetti-container" aria-hidden="true"></div>
+
+        <div class="victory-content">
+
+            <div class="victory-icon" aria-hidden="true">
+                🏆
+            </div>
+
+            <h2 id="victory-title">
+                Puzzle Complete!
+            </h2>
+
+            <p id="victory-description">
+                You've restored a little more Christmas magic!
+            </p>
+
+            <div class="victory-stats">
+
+                <div>
+                    <span>Completion Time</span>
+                    <strong id="victory-time">00:00</strong>
+                </div>
+
+                <div>
+                    <span>Total Moves</span>
+                    <strong id="victory-moves">0</strong>
+                </div>
+
+                <div>
+                    <span>Difficulty</span>
+                    <strong id="victory-difficulty">Easy</strong>
+                </div>
+
+            </div>
+
+            <h3 id="victory-mode"></h3>
+
+            <button id="dismiss-victory" type="button" disabled>
+                Congratulations!
+            </button>
+
+        </div>
+
+    </dialog>
 
 </body>
 </html>
