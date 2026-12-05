@@ -113,6 +113,44 @@ function clearConfetti() {
     ).replaceChildren();
 }
 
+async function animateTileMovement(tileElement, oldPosition) {
+    if (!tileElement || motionPreference.matches) {
+        return;
+    }
+
+    const newPosition =
+        tileElement.getBoundingClientRect();
+
+    const differenceX =
+        oldPosition.left - newPosition.left;
+
+    const differenceY =
+        oldPosition.top - newPosition.top;
+
+    const animation = tileElement.animate(
+        [
+            {
+                transform: `translate(${differenceX}px, ${differenceY}px)`,
+                zIndex: 5
+            },
+            {
+                transform: "translate(0, 0)",
+                zIndex: 5
+            }
+        ],
+        {
+            duration: 180,
+            easing: "ease-out"
+        }
+    );
+
+    try {
+        await animation.finished;
+    } catch {
+        // Animation was interrupted.
+    }
+}
+
 motionPreference.addEventListener(
     "change",
     function (event) {
