@@ -91,21 +91,49 @@ function updateGameControls() {
     const isPlaying =
         gameState.status === "playing";
 
+    const isCompleted =
+        gameState.status === "completed";
+
     document.getElementById("board-size").disabled =
-        isPlaying;
+        isPlaying || isCompleted;
 
     document.getElementById("puzzle-mode").disabled =
-        isPlaying;
+        isPlaying || isCompleted;
 
     document.getElementById("difficulty-mode").disabled =
-        isPlaying;
+        isPlaying || isCompleted;
 
-    document.getElementById("shuffle-button").disabled =
-        gameState.status !== "ready";
+    const shuffleButton =
+        document.getElementById("shuffle-button");
+
+    shuffleButton.disabled =
+        gameState.status !== "ready" && !isCompleted;
+
+    shuffleButton.textContent =
+        isCompleted ? "Next Puzzle" : "Shuffle & Play";
 
     document.getElementById("reset-button").disabled =
         !isPlaying;
 
     document.getElementById("abandon-button").disabled =
         !isPlaying;
+
+    document.getElementById("hint-button").disabled = true;
+
+    document.getElementById("preview-button").disabled = true;
+}
+
+function updateTimerDisplay(seconds) {
+    const minutes = Math.floor(seconds / 60);
+
+    const remainingSeconds = seconds % 60;
+
+    const formattedMinutes =
+        String(minutes).padStart(2, "0");
+
+    const formattedSeconds =
+        String(remainingSeconds).padStart(2, "0");
+
+    document.getElementById("timer").textContent =
+        `${formattedMinutes}:${formattedSeconds}`;
 }

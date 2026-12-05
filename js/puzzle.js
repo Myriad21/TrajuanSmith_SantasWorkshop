@@ -167,3 +167,17 @@ function shuffleBoard(size, shuffleCount = size * size * 3) {
         solutionPath: [...shuffleHistory].reverse()
     };
 }
+
+function isBoardSolved(board, size) {
+    if (!validateBoardState(board, size)) {
+        return false;
+    }
+
+    for (let i = 0; i < board.length - 1; i++) {
+        if (board[i] !== i + 1) {
+            return false;
+        }
+    }
+
+    return board[board.length - 1] === 0;
+}

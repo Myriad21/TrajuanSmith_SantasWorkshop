@@ -10,6 +10,7 @@ const gameState = {
     difficulty: "easy",
     adaptiveDifficulty: "easy",
     puzzleMode: "village",
+    completionResult: null,
     status: "ready"
 };
 
@@ -59,6 +60,7 @@ function initializeGame() {
 
     gameState.initialBoard = [];
     gameState.solutionPath = [];
+    gameState.completionResult = null;
 
     gameState.emptyIndex = gameState.board.indexOf(0);
 
@@ -78,8 +80,7 @@ function initializeGame() {
         difficultyLevels[gameState.difficulty].name
     );
 
-    document.getElementById("timer").textContent =
-        "00:00";
+    resetTimer();
 
     document.getElementById("game-status").textContent =
         "Study the puzzle before shuffling.";
@@ -141,6 +142,13 @@ function handleTileClick(tileIndex) {
     if (movedTile) {
         movedTile.focus();
     }
+
+    if (isBoardSolved(
+        gameState.board,
+        gameState.boardSize
+    )) {
+        completeGame();
+    }
 }
 
 function shuffleAndPlay() {
@@ -178,8 +186,7 @@ function shuffleAndPlay() {
 
     updateMoveCounter(0);
 
-    document.getElementById("timer").textContent =
-        "00:00";
+    startTimer();
 
     document.getElementById("game-status").textContent =
         "Puzzle started! Slide the tiles into their correct positions.";
@@ -194,10 +201,10 @@ function resetPuzzle() {
 
     gameState.board = [...gameState.initialBoard];
 
-    gameState.emptyIndex = gameState.board.indexOf(0);
+    gameState.emptyIndex =
+        gameState.board.indexOf(0);
 
     gameState.moves = 0;
-    gameState.elapsedTime = 0;
 
     renderBoard(
         gameState.board,
@@ -206,8 +213,7 @@ function resetPuzzle() {
 
     updateMoveCounter(0);
 
-    document.getElementById("timer").textContent =
-        "00:00";
+    startTimer();
 
     document.getElementById("game-status").textContent =
         "Puzzle reset to its original shuffled state.";
@@ -229,6 +235,43 @@ function abandonPuzzle() {
     gameState.status = "abandoned";
 
     initializeGame();
+}
+
+function completeGame() {
+    if (gameState.status !== "playing") {
+        return;
+    }
+
+    if (!isBoardSolved(
+        gameState.board,
+        gameState.boardSize
+    )) {
+        return;
+    }
+
+    gameState.status = "completed";
+
+    stopTimer();
+
+    gameState.completionResult = {
+        puzzleMode: gameState.puzzleMode,
+        boardSize: gameState.boardSize,
+        difficultyMode: gameState.difficultyMode,
+        difficulty: gameState.difficulty,
+        moves: gameState.moves,
+        elapsedTime: gameState.elapsedTime,
+        status: "completed"
+    };
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateGameControls();
+
+    document.getElementById("game-status").textContent =
+        "Congratulations! You completed the puzzle!";
 }
 
 document.getElementById("puzzle-board").addEventListener(
@@ -263,7 +306,13 @@ document.getElementById("difficulty-mode").addEventListener(
 
 document.getElementById("shuffle-button").addEventListener(
     "click",
-    shuffleAndPlay
+    function () {
+        if (gameState.status === "completed") {
+            initializeGame();
+        } else {
+            shuffleAndPlay();
+        }
+    }
 );
 
 document.getElementById("reset-button").addEventListener(
