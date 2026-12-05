@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) {
                 showFieldError(
                     registerForm.elements.username,
-                    "Use 3–30 letters, numbers, or underscores."
+                    "Use 3-30 letters, numbers, or underscores."
                 );
                 hasError = true;
             }

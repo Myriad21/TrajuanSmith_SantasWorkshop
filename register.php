@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         autocomplete="username"
                         required
                     >
-                    <small>3–30 characters: letters, numbers, and underscores only.</small>
+                    <small>3-30 characters: letters, numbers, and underscores only.</small>
                 </div>
 
                 <div class="form-group">
