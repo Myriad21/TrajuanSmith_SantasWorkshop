@@ -1,0 +1,304 @@
+/* =========================================
+   Santa's Workshop
+   Shared Stylesheet
+   ========================================= */
+
+/* ===== 1. Christmas Color System ===== */
+:root {
+    --pine-green: #163D30;
+    --christmas-red: #A62C2B;
+    --festive-gold: #E6C36A;
+    --snow-white: #F5F7F5;
+    --midnight-green: #0D211B;
+
+    --text-primary: #F5F7F5;
+    --text-secondary: #D4DED8;
+    --border-default: #376454;
+    --content-width: 1200px;
+    --panel-radius: 12px;
+}
+
+/* ===== 2. Global Reset ===== */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: var(--midnight-green);
+    color: var(--text-primary);
+
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+/* ===== 3. Shared Header and Navigation ===== */
+.site-header {
+    background-color: var(--pine-green);
+    border-bottom: 2px solid var(--festive-gold);
+}
+
+.site-header .site-nav {
+    max-width: var(--content-width);
+    min-height: 82px;
+    margin: 0 auto;
+    padding: 18px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.site-header .site-logo {
+    color: var(--festive-gold);
+    font-size: 1.35rem;
+    font-weight: 900;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    margin-left: auto;
+}
+
+.site-header .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 10px 16px;
+
+    background-color: var(--christmas-red);
+    color: var(--snow-white);
+
+    border: 1px solid var(--festive-gold);
+    border-radius: 6px;
+
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.site-header .nav-links a:hover,
+.site-header .nav-links a:focus-visible {
+    background-color: #C43B39;
+    border-color: #FFE095;
+    transform: translateY(-1px);
+}
+
+.site-header .nav-links a[aria-current="page"] {
+    background-color: #7C2423;
+    border-color: #FFE095;
+    color: #FFFFFF;
+}
+
+.site-header .site-logo:focus-visible,
+.site-header .nav-links a:focus-visible {
+    outline: 3px solid var(--festive-gold);
+    outline-offset: 4px;
+}
+
+/* ===== 4. Profile Dropdown ===== */
+.profile-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.profile-menu-button {
+    width: 48px;
+    height: 48px;
+    padding: 3px;
+
+    overflow: hidden;
+    border: 2px solid var(--festive-gold);
+    border-radius: 50%;
+
+    background-color: var(--midnight-green);
+    cursor: pointer;
+}
+
+.profile-menu-button img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-menu-button:hover,
+.profile-menu-button:focus-visible {
+    border-color: #FFFFFF;
+}
+
+.profile-menu-dropdown {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 10px);
+    right: 0;
+
+    min-width: 170px;
+    padding: 8px;
+
+    background-color: var(--pine-green);
+    border: 1px solid var(--festive-gold);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.profile-menu-dropdown a {
+    display: block;
+    padding: 10px 12px;
+
+    border-radius: 5px;
+    color: var(--snow-white);
+    text-decoration: none;
+}
+
+.profile-menu-dropdown a:hover,
+.profile-menu-dropdown a:focus-visible {
+    background-color: var(--christmas-red);
+    color: #FFFFFF;
+}
+
+.profile-menu-dropdown a:focus-visible {
+    outline: 2px solid var(--festive-gold);
+    outline-offset: -2px;
+}
+
+/* ===== 4. Main Content ===== */
+main {
+    flex: 1;
+    width: min(100% - 40px, var(--content-width));
+    margin: 30px auto;
+}
+
+/* ===== 5. Shared Buttons ===== */
+button,
+.button {
+    display: inline-block;
+    padding: 12px 18px;
+
+    background-color: var(--christmas-red);
+    color: var(--snow-white);
+
+    border: 1px solid var(--festive-gold);
+    border-radius: 6px;
+
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+button:hover,
+.button:hover {
+    background-color: #C43B39;
+}
+
+button:focus-visible,
+.button:focus-visible {
+    outline: 3px solid var(--festive-gold);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===== 6. Shared Footer ===== */
+.site-footer {
+    margin-top: auto;
+    padding: 20px;
+
+    background-color: var(--pine-green);
+    border-top: 2px solid var(--festive-gold);
+
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+/* ===== 7. Responsive Layout ===== */
+@media (max-width: 768px) {
+    .site-header .site-nav {
+        min-height: 0;
+        padding: 16px 20px;
+
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .site-header .nav-links {
+        justify-content: center;
+    }
+
+    main {
+        width: min(100% - 24px, var(--content-width));
+        margin: 16px auto;
+    }
+}
+
+@media (max-width: 450px) {
+    .site-header .site-logo {
+        font-size: 1.1rem;
+    }
+
+    .site-header .nav-links {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .site-header .nav-links li {
+        flex: 1 1 120px;
+    }
+
+    .site-header .nav-links a {
+        width: 100%;
+        padding: 9px 10px;
+    }
+}
+
+/* ===== 8. Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .site-header .nav-links a,
+    button,
+    .button {
+        transition: none;
+    }
+}
