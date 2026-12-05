@@ -11,6 +11,7 @@ const gameState = {
     adaptiveDifficulty: "easy",
     puzzleMode: "village",
     completionResult: null,
+    isAnimating: false,
     status: "ready"
 };
 
@@ -64,6 +65,7 @@ function initializeGame() {
     gameState.initialBoard = [];
     gameState.solutionPath = [];
     gameState.completionResult = null;
+    gameState.isAnimating = false;
 
     gameState.emptyIndex = gameState.board.indexOf(0);
 
@@ -102,8 +104,8 @@ function getSelectedDifficulty() {
     return selectedMode;
 }
 
-function handleTileClick(tileIndex) {
-    if (gameState.status !== "playing") {
+async function handleTileClick(tileIndex) {
+    if (gameState.status !== "playing" || gameState.isAnimating) {
         document.getElementById("game-status").textContent =
             "Shuffle the puzzle to begin playing.";
 
@@ -131,6 +133,15 @@ function handleTileClick(tileIndex) {
 
     gameState.moves++;
 
+    const originalTile = document.querySelector(
+        `#puzzle-board [data-index="${tileIndex}"]`
+    );
+
+    const oldPosition =
+        originalTile.getBoundingClientRect();
+
+    gameState.isAnimating = true;
+
     renderBoard(gameState.board, gameState.boardSize);
 
     updateMoveCounter(gameState.moves);
@@ -142,8 +153,19 @@ function handleTileClick(tileIndex) {
         `#puzzle-board [data-value="${selectedTile}"]`
     );
 
-    if (movedTile) {
-        movedTile.focus();
+    try {
+        await animateTileMovement(
+            movedTile,
+            oldPosition
+        );
+
+        if (movedTile) {
+            movedTile.focus({
+                preventScroll: true
+            });
+        }
+    } finally {
+        gameState.isAnimating = false;
     }
 
     if (isBoardSolved(
@@ -199,7 +221,7 @@ function shuffleAndPlay() {
 }
 
 function resetPuzzle() {
-    if (gameState.status !== "playing") {
+    if (gameState.status !== "playing" || gameState.isAnimating) {
         return;
     }
 
@@ -224,7 +246,7 @@ function resetPuzzle() {
 }
 
 function abandonPuzzle() {
-    if (gameState.status !== "playing") {
+    if (gameState.status !== "playing" || gameState.isAnimating) {
         return;
     }
 
