@@ -407,6 +407,50 @@ body {
     outline-offset: 4px;
 }
 
+/* Game audio controls */
+
+.audio-controls {
+    margin-top: 25px;
+    padding-top: 15px;
+
+    border-top: 1px solid var(--festive-gold);
+}
+
+.audio-controls h3 {
+    color: var(--festive-gold);
+    text-align: center;
+    margin: 5px 0 10px;
+}
+
+.audio-controls label {
+    display: block;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+#audio-volume {
+    width: 100%;
+    margin: 10px 0;
+
+    accent-color: var(--festive-gold);
+    cursor: pointer;
+}
+
+#audio-status {
+    font-size: 13px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+#audio-toggle[aria-pressed="true"] {
+    background-color: #34794E;
+}
+
+#audio-volume:focus-visible {
+    outline: 2px solid var(--festive-gold);
+    outline-offset: 4px;
+}
+
 
 /* Responsive layout */
 
