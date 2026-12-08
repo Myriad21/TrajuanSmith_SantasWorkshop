@@ -14,6 +14,7 @@
     <script src="JS/ui.js" defer></script>
     <script src="JS/timer.js" defer></script>
     <script src="JS/effects.js" defer></script>
+    <script src="JS/audio.js" defer></script>
     <script src="JS/game.js" defer></script>
 </head>
 
@@ -61,6 +62,32 @@
             <button id="reset-button" disabled>Reset Puzzle</button>
 
             <button id="abandon-button" disabled>Abandon Puzzle</button>
+
+            <div class="audio-controls">
+
+                <h3>Game Audio</h3>
+
+                <button id="audio-toggle"
+                        type="button"
+                        aria-pressed="false">
+                    Enable Audio
+                </button>
+
+                <label for="audio-volume">
+                    Volume: <span id="volume-value">40%</span>
+                </label>
+
+                <input type="range"
+                    id="audio-volume"
+                    min="0"
+                    max="100"
+                    value="40">
+
+                <p id="audio-status" role="status">
+                    Audio disabled
+                </p>
+
+            </div>
         </section>
 
         <section class="game-area">

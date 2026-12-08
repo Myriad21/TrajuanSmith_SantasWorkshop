@@ -45,6 +45,7 @@ function initializeGame() {
 
     stopSnowfall();
     hideVictoryModal();
+    stopAllAudio();
 
     gameState.boardSize = Number(
         document.getElementById("board-size").value
@@ -105,10 +106,14 @@ function getSelectedDifficulty() {
 }
 
 async function handleTileClick(tileIndex) {
-    if (gameState.status !== "playing" || gameState.isAnimating) {
+    if (gameState.status !== "playing") {
         document.getElementById("game-status").textContent =
             "Shuffle the puzzle to begin playing.";
 
+        return;
+    }
+
+    if (gameState.isAnimating) {
         return;
     }
 
@@ -213,6 +218,7 @@ function shuffleAndPlay() {
 
     startTimer();
     startSnowfall();
+    playBackgroundMusic("calm");
 
     document.getElementById("game-status").textContent =
         "Puzzle started! Slide the tiles into their correct positions.";
@@ -238,8 +244,10 @@ function resetPuzzle() {
     );
 
     updateMoveCounter(0);
+    stopBackgroundMusic();
 
     startTimer();
+    playBackgroundMusic("calm");
 
     document.getElementById("game-status").textContent =
         "Puzzle reset to its original shuffled state.";
@@ -302,6 +310,7 @@ function completeGame() {
 
     showVictoryModal(gameState.completionResult);
     playVictoryConfetti();
+    playVictorySound();
 }
 
 document.getElementById("puzzle-board").addEventListener(
