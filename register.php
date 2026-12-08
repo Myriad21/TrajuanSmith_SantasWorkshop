@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Register - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/auth.css">
-    <script src="js/auth.js" defer></script>
+    <script src="JS/auth.js" defer></script>
 </head>
 
 <body>

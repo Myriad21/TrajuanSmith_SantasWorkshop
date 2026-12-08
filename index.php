@@ -10,7 +10,7 @@ session_start();
     <meta name="description" content="Santa's Workshop Adaptive Sliding Puzzle Game">
     <title>Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
-    <script src="js/auth.js" defer></script>
+    <script src="JS/auth.js" defer></script>
 </head>
 
 <body>
