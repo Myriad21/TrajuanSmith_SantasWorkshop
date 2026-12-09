@@ -7,6 +7,8 @@ if (PHP_SAPI !== "cli") {
 }
 
 require_once __DIR__ . "/../includes/puzzle_validation.php";
+require_once __DIR__ . "/../includes/difficulty_config.php";
+require_once __DIR__ . "/../includes/puzzle_generator.php";
 
 $passed = 0;
 $failed = 0;
@@ -343,6 +345,145 @@ runTest(
     isValidSolutionPath($largeBoard, [99], 10)
 );
 
+// Difficulty configuration tests
+
+runTest(
+    "Easy difficulty configuration",
+    [
+        "shuffleMultiplier" => 2,
+        "hintLimit" => 5,
+        "previewLimit" => 3
+    ],
+    getDifficultyConfig("easy")
+);
+
+runTest(
+    "Normal difficulty configuration",
+    [
+        "shuffleMultiplier" => 4,
+        "hintLimit" => 3,
+        "previewLimit" => 2
+    ],
+    getDifficultyConfig("normal")
+);
+
+runTest(
+    "Hard difficulty configuration",
+    [
+        "shuffleMultiplier" => 8,
+        "hintLimit" => 1,
+        "previewLimit" => 1
+    ],
+    getDifficultyConfig("hard")
+);
+
+runTest(
+    "Reject invalid difficulty configuration",
+    null,
+    getDifficultyConfig("extreme")
+);
+
+// Shuffle count validation tests
+
+$expectedShuffleCounts = [
+    3  => ["easy" => 6,  "normal" => 12, "hard" => 24],
+    4  => ["easy" => 8,  "normal" => 16, "hard" => 32],
+    6  => ["easy" => 12, "normal" => 24, "hard" => 48],
+    8  => ["easy" => 16, "normal" => 32, "hard" => 64],
+    10 => ["easy" => 20, "normal" => 40, "hard" => 80]
+];
+
+foreach ($expectedShuffleCounts as $size => $levels) {
+
+    foreach ($levels as $difficulty => $expected) {
+
+        runTest(
+            "{$size}x{$size} {$difficulty} shuffle count",
+            $expected,
+            getShuffleCount($size, $difficulty)
+        );
+    }
+}
+
+runTest(
+    "Reject unsupported shuffle board size",
+    null,
+    getShuffleCount(5, "easy")
+);
+
+runTest(
+    "Reject unsupported shuffle difficulty",
+    null,
+    getShuffleCount(4, "extreme")
+);
+
+// Solved board generation tests
+
+foreach ([3, 4, 6, 8, 10] as $size) {
+
+    $board = generateSolvedBoard($size);
+
+    runTest(
+        "{$size}x{$size} generated board is valid",
+        true,
+        isValidBoard($board, $size)
+    );
+
+    runTest(
+        "{$size}x{$size} generated board is solved",
+        true,
+        isBoardSolved($board, $size)
+    );
+}
+
+// Randomized puzzle generation tests
+
+foreach ([3, 4, 6, 8, 10] as $size) {
+
+    foreach (["easy", "normal", "hard"] as $difficulty) {
+
+        $shuffleCount = getShuffleCount(
+            $size,
+            $difficulty
+        );
+
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+
+            $result = shuffleBoard(
+                $size,
+                $shuffleCount
+            );
+
+            $board = $result["board"];
+            $solutionPath = $result["solutionPath"];
+
+            $testName =
+                "{$size}x{$size} {$difficulty} #{$attempt}";
+
+            runTest(
+                "{$testName} - Valid board",
+                true,
+                isValidBoard($board, $size)
+            );
+
+            runTest(
+                "{$testName} - Unsolved board",
+                false,
+                isBoardSolved($board, $size)
+            );
+
+            runTest(
+                "{$testName} - Valid solution path",
+                true,
+                isValidSolutionPath(
+                    $board,
+                    $solutionPath,
+                    $size
+                )
+            );
+        }
+    }
+}
 
 echo PHP_EOL;
 echo "============================" . PHP_EOL;

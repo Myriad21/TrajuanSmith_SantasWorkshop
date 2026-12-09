@@ -77,3 +77,29 @@ function requireAuthenticatedUser(): int
 
     return $userId;
 }
+
+// Protect authenticated API requests against CSRF
+function requireCsrfToken(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+
+    $sessionToken = $_SESSION["csrf_token"] ?? null;
+
+    $requestToken =
+        $_SERVER["HTTP_X_CSRF_TOKEN"] ?? null;
+
+    if (
+        !is_string($sessionToken) ||
+        !is_string($requestToken) ||
+        $sessionToken === "" ||
+        !hash_equals($sessionToken, $requestToken)
+    ) {
+        sendJsonResponse(403, [
+            "success" => false,
+            "error" => "invalid_csrf_token",
+            "message" => "Invalid security token."
+        ]);
+    }
+}
