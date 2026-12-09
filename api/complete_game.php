@@ -289,7 +289,16 @@ try {
         "status" => "completed"
     ];
 
-    // Evaluate adaptive difficulty here
+    // Evaluate and persist adaptive difficulty
+    $adaptationResult = processAdaptiveDifficulty(
+        $pdo,
+        $userId,
+        $profile["adaptive_difficulty"],
+        $completionResult
+    );
+
+    // Include adaptation details in the completion result
+    $completionResult["adaptation"] = $adaptationResult;
 
     // Award Magic Stars here
 
