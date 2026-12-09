@@ -690,6 +690,1070 @@ try {
         (int) $balanceStatement->fetchColumn()
     );
 
+     echo "\n=== Magic Star Spending Tests ===\n\n";
+
+        // Purchase a Picture Preview
+
+        $previewRequestId = "assist_preview_" . $playingSessionId;
+
+        $previewPurchase = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $playingSessionId,
+            "preview",
+            0,
+            $previewRequestId
+        );
+
+        runTest(
+            "Picture Preview purchase successful",
+            true,
+            $previewPurchase["success"]
+        );
+
+        runTest(
+            "Picture Preview costs one Magic Star",
+            1,
+            $previewPurchase["starsSpent"]
+        );
+
+        runTest(
+            "Picture Preview returns correct balance",
+            3,
+            $previewPurchase["magicStars"]
+        );
+
+        runTest(
+            "Picture Preview duration is five seconds",
+            5,
+            $previewPurchase["duration"]
+        );
+
+        runTest(
+            "Picture Preview usage incremented",
+            1,
+            $previewPurchase["used"]
+        );
+
+        runTest(
+            "Picture Preview allowance is three",
+            3,
+            $previewPurchase["limit"]
+        );
+
+        runTest(
+            "Two Picture Previews remain",
+            2,
+            $previewPurchase["remaining"]
+        );
+
+        runTest(
+            "Session marked as assisted",
+            true,
+            $previewPurchase["assistanceUsed"]
+        );
+
+        runTest(
+            "Picture Preview transaction created",
+            true,
+            $previewPurchase["transactionId"] > 0
+        );
+
+        // Purchase a Magic Hint
+
+    $hintRequestId = "assist_hint_" . $playingSessionId;
+
+    $hintPurchase = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "hint",
+        0,
+        $hintRequestId
+    );
+
+    runTest(
+        "Magic Hint purchase successful",
+        true,
+        $hintPurchase["success"]
+    );
+
+    runTest(
+        "Magic Hint costs two Magic Stars",
+        2,
+        $hintPurchase["starsSpent"]
+    );
+
+    runTest(
+        "Magic Hint returns correct balance",
+        1,
+        $hintPurchase["magicStars"]
+    );
+
+    runTest(
+        "Magic Hint duration is five seconds",
+        5,
+        $hintPurchase["duration"]
+    );
+
+    runTest(
+        "Magic Hint usage incremented",
+        1,
+        $hintPurchase["used"]
+    );
+
+    runTest(
+        "Magic Hint allowance is five",
+        5,
+        $hintPurchase["limit"]
+    );
+
+    runTest(
+        "Four Magic Hints remain",
+        4,
+        $hintPurchase["remaining"]
+    );
+
+    runTest(
+        "Magic Hint marks session as assisted",
+        true,
+        $hintPurchase["assistanceUsed"]
+    );
+
+    runTest(
+        "Magic Hint transaction created",
+        true,
+        $hintPurchase["transactionId"] > 0
+    );
+
+    // Verify actual database balance
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Balance after both purchases stored correctly",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+
+    // Verify actual session assistance usage
+
+    $assistanceStatement = $pdo->prepare("
+        SELECT
+            hints_used,
+            previews_used,
+            assistance_used,
+            reset_count
+
+        FROM sw_game_sessions
+
+        WHERE session_id = :session_id
+    ");
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    if (!$assistanceRecord) {
+
+        throw new RuntimeException(
+            "Assistance session record not found."
+        );
+    }
+
+    runTest(
+        "Database records one hint used",
+        1,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Database records one preview used",
+        1,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    runTest(
+        "Database permanently marks session as assisted",
+        true,
+        (bool) $assistanceRecord["assistance_used"]
+    );
+
+    runTest(
+        "Purchases do not change reset count",
+        0,
+        (int) $assistanceRecord["reset_count"]
+    );
+
+    // Verify Magic Star expenditure records
+
+    $expenditureStatement = $pdo->prepare("
+        SELECT
+            transaction_type,
+            amount,
+            balance_after,
+            request_id
+
+        FROM sw_magic_transactions
+
+        WHERE session_id = :session_id
+
+        ORDER BY transaction_id ASC
+    ");
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $expenditures = $expenditureStatement->fetchAll();
+
+    runTest(
+        "Exactly two expenditure records created",
+        2,
+        count($expenditures)
+    );
+
+    if (count($expenditures) !== 2) {
+
+        throw new RuntimeException(
+            "Unexpected number of expenditure records."
+        );
+    }
+
+    runTest(
+        "First expenditure is a preview",
+        "preview",
+        $expenditures[0]["transaction_type"]
+    );
+
+    runTest(
+        "Preview expenditure records negative one",
+        -1,
+        (int) $expenditures[0]["amount"]
+    );
+
+    runTest(
+        "Preview expenditure records balance of three",
+        3,
+        (int) $expenditures[0]["balance_after"]
+    );
+
+    runTest(
+        "Preview request ID stored correctly",
+        $previewRequestId,
+        $expenditures[0]["request_id"]
+    );
+
+    runTest(
+        "Second expenditure is a hint",
+        "hint",
+        $expenditures[1]["transaction_type"]
+    );
+
+    runTest(
+        "Hint expenditure records negative two",
+        -2,
+        (int) $expenditures[1]["amount"]
+    );
+
+    runTest(
+        "Hint expenditure records balance of one",
+        1,
+        (int) $expenditures[1]["balance_after"]
+    );
+
+    runTest(
+        "Hint request ID stored correctly",
+        $hintRequestId,
+        $expenditures[1]["request_id"]
+    );
+
+    // Test duplicate assistance request
+
+    $duplicatePurchase = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "preview",
+        0,
+        $previewRequestId
+    );
+
+    runTest(
+        "Duplicate assistance purchase rejected",
+        false,
+        $duplicatePurchase["success"]
+    );
+
+    runTest(
+        "Duplicate assistance returns correct error",
+        "duplicate_request",
+        $duplicatePurchase["error"]
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Duplicate purchase does not deduct stars",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    // Test insufficient Magic Stars
+
+    $insufficientPurchase = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "hint",
+        0,
+        "assist_insufficient_" . $playingSessionId
+    );
+
+    runTest(
+        "Purchase with insufficient stars rejected",
+        false,
+        $insufficientPurchase["success"]
+    );
+
+    runTest(
+        "Insufficient balance returns correct error",
+        "insufficient_magic_stars",
+        $insufficientPurchase["error"]
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Insufficient purchase leaves balance unchanged",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Rejected purchases do not consume hints",
+        1,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Rejected purchases do not consume previews",
+        1,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Rejected purchases create no additional transactions",
+        2,
+        count($expenditureStatement->fetchAll())
+    );
+
+    echo "\n=== Assistance Restriction Tests ===\n\n";
+
+    $invalidAssistanceCases = [
+        [
+            "name" => "Completed session",
+            "sessionId" => $firstSessionId,
+            "powerUp" => "preview",
+            "resetCount" => 0,
+            "expectedError" => "session_not_active"
+        ],
+        [
+            "name" => "Abandoned session",
+            "sessionId" => $abandonedSessionId,
+            "powerUp" => "preview",
+            "resetCount" => 0,
+            "expectedError" => "session_not_active"
+        ],
+        [
+            "name" => "Another player's session",
+            "sessionId" => $foreignSessionId,
+            "powerUp" => "preview",
+            "resetCount" => 0,
+            "expectedError" => "session_not_found"
+        ],
+        [
+            "name" => "Outdated attempt",
+            "sessionId" => $playingSessionId,
+            "powerUp" => "preview",
+            "resetCount" => 1,
+            "expectedError" => "stale_game_attempt"
+        ],
+        [
+            "name" => "Invalid power-up",
+            "sessionId" => $playingSessionId,
+            "powerUp" => "invalid",
+            "resetCount" => 0,
+            "expectedError" => "invalid_assistance_type"
+        ]
+    ];
+
+    foreach ($invalidAssistanceCases as $index => $testCase) {
+
+        $requestId = "assist_invalid_" .
+            $playingSessionId . "_" . $index;
+
+        $result = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $testCase["sessionId"],
+            $testCase["powerUp"],
+            $testCase["resetCount"],
+            $requestId
+        );
+
+        runTest(
+            $testCase["name"] . " request rejected",
+            false,
+            $result["success"]
+        );
+
+        runTest(
+            $testCase["name"] . " returns correct error",
+            $testCase["expectedError"],
+            $result["error"]
+        );
+
+        runTest(
+            $testCase["name"] . " creates no transaction",
+            false,
+            hasMagicRequest($pdo, $requestId)
+        );
+    }
+
+    $invalidRequest = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "preview",
+        0,
+        "invalid request ID"
+    );
+
+    runTest(
+        "Malformed request ID rejected",
+        false,
+        $invalidRequest["success"]
+    );
+
+    runTest(
+        "Malformed request returns correct error",
+        "invalid_request_id",
+        $invalidRequest["error"]
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Invalid requests leave player balance unchanged",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $secondUserId
+    ]);
+
+    runTest(
+        "Invalid requests leave second player balance unchanged",
+        0,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Invalid requests do not consume hints",
+        1,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Invalid requests do not consume previews",
+        1,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Invalid requests create no additional expenditures",
+        2,
+        count($expenditureStatement->fetchAll())
+    );
+
+    echo "\n=== Assistance Allowance Tests ===\n\n";
+
+    $pdo->exec("SAVEPOINT assistance_limit_test");
+
+    try {
+
+        // Temporarily provide sufficient test funds
+
+        updateMagicStarBalance(
+            $pdo,
+            $testUserId,
+            1,
+            20
+        );
+
+        // Consume the two remaining previews
+
+        for ($i = 0; $i < 2; $i++) {
+
+            $purchase = spendMagicStars(
+                $pdo,
+                $testUserId,
+                $playingSessionId,
+                "preview",
+                0,
+                "assist_limit_preview_" .
+                    $playingSessionId . "_" . $i
+            );
+
+            runTest(
+                "Remaining preview purchase " . ($i + 1),
+                true,
+                $purchase["success"]
+            );
+        }
+
+        // Attempt to exceed the preview allowance
+
+        $exhaustedPreview = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $playingSessionId,
+            "preview",
+            0,
+            "assist_exhausted_preview_" . $playingSessionId
+        );
+
+        runTest(
+            "Exhausted preview allowance rejected",
+            false,
+            $exhaustedPreview["success"]
+        );
+
+        runTest(
+            "Exhausted preview returns correct error",
+            "assistance_limit_reached",
+            $exhaustedPreview["error"]
+        );
+
+        // Consume the four remaining hints
+
+        for ($i = 0; $i < 4; $i++) {
+
+            $purchase = spendMagicStars(
+                $pdo,
+                $testUserId,
+                $playingSessionId,
+                "hint",
+                0,
+                "assist_limit_hint_" .
+                    $playingSessionId . "_" . $i
+            );
+
+            runTest(
+                "Remaining hint purchase " . ($i + 1),
+                true,
+                $purchase["success"]
+            );
+        }
+
+        // Attempt to exceed the hint allowance
+
+        $exhaustedHint = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $playingSessionId,
+            "hint",
+            0,
+            "assist_exhausted_hint_" . $playingSessionId
+        );
+
+        runTest(
+            "Exhausted hint allowance rejected",
+            false,
+            $exhaustedHint["success"]
+        );
+
+        runTest(
+            "Exhausted hint returns correct error",
+            "assistance_limit_reached",
+            $exhaustedHint["error"]
+        );
+
+        // Verify final balance
+
+        $balanceStatement->execute([
+            "user_id" => $testUserId
+        ]);
+
+        runTest(
+            "Exhausted purchases do not deduct additional stars",
+            10,
+            (int) $balanceStatement->fetchColumn()
+        );
+
+        // Verify assistance counters
+
+        $assistanceStatement->execute([
+            "session_id" => $playingSessionId
+        ]);
+
+        $assistanceRecord = $assistanceStatement->fetch();
+
+        runTest(
+            "Preview usage cannot exceed three",
+            3,
+            (int) $assistanceRecord["previews_used"]
+        );
+
+        runTest(
+            "Hint usage cannot exceed five",
+            5,
+            (int) $assistanceRecord["hints_used"]
+        );
+
+        $expenditureStatement->execute([
+            "session_id" => $playingSessionId
+        ]);
+
+        runTest(
+            "Exactly eight successful expenditures recorded",
+            8,
+            count($expenditureStatement->fetchAll())
+        );
+
+    } finally {
+
+        $pdo->exec(
+            "ROLLBACK TO SAVEPOINT assistance_limit_test"
+        );
+
+        $pdo->exec(
+            "RELEASE SAVEPOINT assistance_limit_test"
+        );
+    }
+
+    echo "\n=== Assistance Savepoint Verification ===\n\n";
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Savepoint rollback restores original balance",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Savepoint rollback restores hint usage",
+        1,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Savepoint rollback restores preview usage",
+        1,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    runTest(
+        "Original assistance flag remains true",
+        true,
+        (bool) $assistanceRecord["assistance_used"]
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Savepoint rollback removes temporary expenditures",
+        2,
+        count($expenditureStatement->fetchAll())
+    );
+
+
+    echo "\n=== Difficulty Assistance Tests ===\n\n";
+
+    $expectedAllowances = [
+        "easy" => [
+            "hint" => 5,
+            "preview" => 3
+        ],
+        "normal" => [
+            "hint" => 3,
+            "preview" => 2
+        ],
+        "hard" => [
+            "hint" => 1,
+            "preview" => 1
+        ]
+    ];
+
+    foreach ($expectedAllowances as $difficulty => $limits) {
+
+        $config = getDifficultyConfig($difficulty);
+
+        runTest(
+            ucfirst($difficulty) . " hint limit correct",
+            $limits["hint"],
+            $config["hintLimit"]
+        );
+
+        runTest(
+            ucfirst($difficulty) . " preview limit correct",
+            $limits["preview"],
+            $config["previewLimit"]
+        );
+
+        $testSession = [
+            "status" => "playing",
+            "reset_count" => 0,
+            "hint_limit" => $config["hintLimit"],
+            "preview_limit" => $config["previewLimit"],
+            "hints_used" => 0,
+            "previews_used" => 0
+        ];
+
+        foreach (["hint", "preview"] as $powerUp) {
+
+            $result = validateMagicAssistance(
+                $testSession,
+                20,
+                $powerUp,
+                0
+            );
+
+            runTest(
+                "$difficulty $powerUp initially allowed",
+                true,
+                $result["allowed"]
+            );
+
+            runTest(
+                "$difficulty $powerUp allowance correct",
+                $limits[$powerUp],
+                $result["remaining"]
+            );
+        }
+
+        // Simulate exhausted assistance allowances
+
+        $testSession["hints_used"] = $config["hintLimit"];
+
+        $testSession["previews_used"] = $config["previewLimit"];
+
+        foreach (["hint", "preview"] as $powerUp) {
+
+            $result = validateMagicAssistance(
+                $testSession,
+                20,
+                $powerUp,
+                0
+            );
+
+            runTest(
+                "$difficulty exhausted $powerUp rejected",
+                false,
+                $result["allowed"]
+            );
+
+            runTest(
+                "$difficulty exhausted $powerUp error correct",
+                "assistance_limit_reached",
+                $result["error"]
+            );
+        }
+    }
+
+    echo "\n=== Assistance Reset Tests ===\n\n";
+
+    $resetStatement = $pdo->prepare("
+        UPDATE sw_game_sessions
+
+        SET
+            moves = 0,
+            elapsed_time = 0,
+            hints_used = 0,
+            previews_used = 0,
+            reset_count = reset_count + 1,
+            started_at = CURRENT_TIMESTAMP
+
+        WHERE session_id = :session_id
+        AND user_id = :user_id
+        AND status = 'playing'
+    ");
+
+    $resetStatement->execute([
+        "session_id" => $playingSessionId,
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Active puzzle reset successfully",
+        1,
+        $resetStatement->rowCount()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Reset restores hint allowance",
+        0,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Reset restores preview allowance",
+        0,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    runTest(
+        "Reset increments attempt count",
+        1,
+        (int) $assistanceRecord["reset_count"]
+    );
+
+    runTest(
+        "Reset preserves assistance history",
+        true,
+        (bool) $assistanceRecord["assistance_used"]
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Reset does not refund Magic Stars",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Reset preserves previous expenditures",
+        2,
+        count($expenditureStatement->fetchAll())
+    );
+
+    $staleRequestId = "assist_stale_" . $playingSessionId;
+
+    $stalePurchase = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "preview",
+        0,
+        $staleRequestId
+    );
+
+    runTest(
+        "Previous attempt assistance rejected",
+        false,
+        $stalePurchase["success"]
+    );
+
+    runTest(
+        "Previous attempt returns stale error",
+        "stale_game_attempt",
+        $stalePurchase["error"]
+    );
+
+    runTest(
+        "Previous attempt creates no transaction",
+        false,
+        hasMagicRequest($pdo, $staleRequestId)
+    );
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Stale request leaves balance unchanged",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    echo "\n=== Atomic Spending Rollback Tests ===\n\n";
+
+    $atomicRequestId = "assist_atomic_" . $playingSessionId;
+
+    $pdo->exec("SAVEPOINT atomic_spending_test");
+
+    try {
+
+        $atomicPurchase = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $playingSessionId,
+            "preview",
+            1,
+            $atomicRequestId
+        );
+
+        runTest(
+            "Temporary assistance purchase succeeds",
+            true,
+            $atomicPurchase["success"]
+        );
+
+        runTest(
+            "Temporary purchase deducts final star",
+            0,
+            $atomicPurchase["magicStars"]
+        );
+
+        runTest(
+            "Temporary purchase creates ledger entry",
+            true,
+            hasMagicRequest($pdo, $atomicRequestId)
+        );
+
+    } finally {
+
+        $pdo->exec(
+            "ROLLBACK TO SAVEPOINT atomic_spending_test"
+        );
+
+        $pdo->exec(
+            "RELEASE SAVEPOINT atomic_spending_test"
+        );
+    }
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Atomic rollback restores Magic Star balance",
+        1,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Atomic rollback restores preview usage",
+        0,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    runTest(
+        "Atomic rollback removes transaction",
+        false,
+        hasMagicRequest($pdo, $atomicRequestId)
+    );
+
+    echo "\n=== New Attempt Assistance Tests ===\n\n";
+
+    $newAttemptPurchase = spendMagicStars(
+        $pdo,
+        $testUserId,
+        $playingSessionId,
+        "preview",
+        1,
+        "assist_new_attempt_" . $playingSessionId
+    );
+
+    runTest(
+        "Assistance allowed after reset",
+        true,
+        $newAttemptPurchase["success"]
+    );
+
+    runTest(
+        "New attempt purchase deducts final star",
+        0,
+        $newAttemptPurchase["magicStars"]
+    );
+
+    runTest(
+        "New attempt preview usage starts at one",
+        1,
+        $newAttemptPurchase["used"]
+    );
+
+    runTest(
+        "New attempt has two previews remaining",
+        2,
+        $newAttemptPurchase["remaining"]
+    );
+
+    runTest(
+        "Purchase references current attempt",
+        1,
+        $newAttemptPurchase["resetCount"]
+    );
+
+    runTest(
+        "New attempt remains marked as assisted",
+        true,
+        $newAttemptPurchase["assistanceUsed"]
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Ledger preserves purchases across resets",
+        3,
+        count($expenditureStatement->fetchAll())
+    );
+
 } catch (Throwable $error) {
 
     echo "[ERROR] " . $error->getMessage() . "\n";
@@ -807,6 +1871,7 @@ if (
             0,
             (int) $cleanupStatement->fetchColumn()
         );
+
 
     } catch (Throwable $error) {
 
