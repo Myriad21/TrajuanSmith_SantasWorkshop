@@ -10,9 +10,12 @@ if (isset($_SESSION['user'])) {
 
 $errors = [];
 $username = '';
+$loginAttemptFailed = false;
 $csrfToken = createCsrfToken();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $loginAttemptFailed = true;
+
     if (!validateCsrfToken($_POST['csrf_token'] ?? null)) {
         $errors[] = 'Your session has expired. Refresh the page and try again.';
     }
@@ -47,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/auth.css">
-    <script src="JS/auth.js" defer></script>
+    <script src="js/auth.js" defer></script>
 </head>
 
 <body>
@@ -97,66 +100,81 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </header>
 
     <main>
-        <section class="auth-card login-section" aria-labelledby="login-title">
-            <h1 id="login-title">Welcome Back</h1>
-            <p>Log in to continue restoring Christmas magic.</p>
-
-            <?php if (!empty($errors)): ?>
-                <div class="error-message" role="alert">
-                    <ul>
-                        <?php foreach ($errors as $error): ?>
-                            <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            <?php endif; ?>
-
-            <form
-                id="login-form"
-                action="login.php"
-                method="post"
-                autocomplete="on"
-                novalidate
-            >
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+        <section class="auth-layout login-layout" aria-label="Log in to Santa's Workshop">
+            <div class="auth-art login-art">
+                <img
+                    class="login-santa"
+                    src="assets/images/authentication/<?= $loginAttemptFailed ? 'login-fail.png' : 'login-default.png' ?>"
+                    alt="<?= $loginAttemptFailed ? 'An angry Santa disapprovingly looks toward the login form.' : 'Santa points toward the login form.' ?>"
                 >
+                <p class="auth-art-caption" aria-live="polite">
+                    <?= $loginAttemptFailed
+                        ? 'NAUGHTY NAUGHTY!'
+                        : 'Login here to get to the North Pole.' ?>
+                </p>
+            </div>
 
-                <div class="form-group">
-                    <label for="username">Username</label>
+            <section class="auth-card login-section" aria-labelledby="login-title">
+                <h1 id="login-title">Welcome Back</h1>
+                <p>Log in to continue restoring Christmas magic.</p>
+
+                <?php if (!empty($errors)): ?>
+                    <div class="error-message" role="alert">
+                        <ul>
+                            <?php foreach ($errors as $error): ?>
+                                <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <form
+                    id="login-form"
+                    action="login.php"
+                    method="post"
+                    autocomplete="on"
+                    novalidate
+                >
                     <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
-                        minlength="3"
-                        maxlength="30"
-                        pattern="[A-Za-z0-9_]+"
-                        autocomplete="username"
-                        required
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                     >
-                </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
+                            minlength="3"
+                            maxlength="30"
+                            pattern="[A-Za-z0-9_]+"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
 
-                <button type="submit" class="button">Login</button>
-            </form>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
 
-            <p class="auth-link">
-                Don't have an account?
-                <a href="register.php">Register here</a>
-            </p>
+                    <button type="submit" class="button">Login</button>
+                </form>
+
+                <p class="auth-link">
+                    Don't have an account?
+                    <a href="register.php">Register here</a>
+                </p>
+            </section>
         </section>
     </main>
 

@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Register - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/auth.css">
-    <script src="JS/auth.js" defer></script>
+    <script src="js/auth.js" defer></script>
 </head>
 
 <body>
@@ -99,84 +99,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </header>
 
     <main>
-        <section class="auth-card register-section" aria-labelledby="register-title">
-            <h1 id="register-title">Create Your Account</h1>
-            <p>Use the required username and password rules below.</p>
-
-            <?php if (!empty($errors)): ?>
-                <div class="error-message" role="alert">
-                    <ul>
-                        <?php foreach ($errors as $error): ?>
-                            <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
-                        <?php endforeach; ?>
+        <section class="auth-layout register-layout" aria-label="Create a Santa's Workshop account">
+            <div class="auth-art register-art">
+                <img
+                    class="register-scroll"
+                    src="assets/images/authentication/register-requirement.png"
+                    alt="Santa stands beside a parchment scroll showing the account requirements."
+                >
+                <div class="requirements-panel" aria-live="polite">
+                    <h2>Account Checklist</h2>
+                    <ul class="requirement-list">
+                        <li data-requirement="username">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>Username: 3-30 letters, numbers, or underscores</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="length">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>At least 12 characters</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="uppercase">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>One uppercase letter</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="lowercase">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>One lowercase letter</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="number">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>One number</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="special">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>One special character</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
+                        <li data-requirement="match">
+                            <span class="requirement-icon" aria-hidden="true">✕</span>
+                            <span>Passwords match</span>
+                            <span class="visually-hidden requirement-status">Not met</span>
+                        </li>
                     </ul>
                 </div>
-            <?php endif; ?>
+            </div>
 
-            <form
-                id="register-form"
-                action="register.php"
-                method="post"
-                autocomplete="on"
-                novalidate
-            >
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+            <section class="auth-card register-section" aria-labelledby="register-title">
+                <h1 id="register-title">Create Your Account</h1>
+                <p>Follow Santa's checklist to get your account ready.</p>
+
+                <?php if (!empty($errors)): ?>
+                    <div class="error-message" role="alert">
+                        <ul>
+                            <?php foreach ($errors as $error): ?>
+                                <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+
+                <form
+                    id="register-form"
+                    action="register.php"
+                    method="post"
+                    autocomplete="on"
+                    novalidate
                 >
-
-                <div class="form-group">
-                    <label for="username">Username</label>
                     <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
-                        minlength="3"
-                        maxlength="30"
-                        pattern="[A-Za-z0-9_]+"
-                        autocomplete="username"
-                        required
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
                     >
-                    <small>3-30 characters: letters, numbers, and underscores only.</small>
-                </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        minlength="12"
-                        autocomplete="new-password"
-                        required
-                    >
-                    <small>
-                        At least 12 characters, including uppercase, lowercase,
-                        number, and special character.
-                    </small>
-                </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
+                            minlength="3"
+                            maxlength="30"
+                            pattern="[A-Za-z0-9_]+"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
 
-                <div class="form-group">
-                    <label for="confirm_password">Confirm Password</label>
-                    <input
-                        type="password"
-                        id="confirm_password"
-                        name="confirm_password"
-                        minlength="12"
-                        autocomplete="new-password"
-                        required
-                    >
-                </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            minlength="12"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
 
-                <button type="submit" class="button">Create Account</button>
-            </form>
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            minlength="12"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
 
-            <p class="auth-link">
-                Already have an account?
-                <a href="login.php">Login here</a>
-            </p>
+                    <button type="submit" class="button">Create Account</button>
+                </form>
+
+                <p class="auth-link">
+                    Already have an account?
+                    <a href="login.php">Login here</a>
+                </p>
+            </section>
         </section>
     </main>
 

@@ -39,23 +39,67 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("register-form");
 
     if (registerForm) {
+        const usernameInput = registerForm.elements.username;
+        const passwordInput = registerForm.elements.password;
+        const confirmPasswordInput =
+            registerForm.elements.confirm_password;
+
+        function updateRequirements() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const passwordChecks = {
+                username: /^[A-Za-z0-9_]{3,30}$/.test(username),
+                length: password.length >= 12,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                special: /[^A-Za-z0-9]/.test(password),
+                match:
+                    confirmPassword.length > 0 &&
+                    password === confirmPassword
+            };
+
+            Object.entries(passwordChecks).forEach(function ([name, isMet]) {
+                const item = document.querySelector(
+                    '[data-requirement="' + name + '"]'
+                );
+
+                if (!item) {
+                    return;
+                }
+
+                item.classList.toggle("is-met", isMet);
+                item.classList.toggle("is-unmet", !isMet);
+                item.querySelector(".requirement-icon").textContent =
+                    isMet ? "✓" : "✕";
+                item.querySelector(".requirement-status").textContent =
+                    isMet ? "Met" : "Not met";
+            });
+        }
+
+        [
+            usernameInput,
+            passwordInput,
+            confirmPasswordInput
+        ].forEach(function (input) {
+            input.addEventListener("input", updateRequirements);
+        });
+
+        updateRequirements();
+
         registerForm.addEventListener("submit", function (event) {
             clearFieldErrors(registerForm);
 
-            const username =
-                registerForm.elements.username.value.trim();
-
-            const password =
-                registerForm.elements.password.value;
-
-            const confirmPassword =
-                registerForm.elements.confirm_password.value;
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
 
             let hasError = false;
 
             if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) {
                 showFieldError(
-                    registerForm.elements.username,
+                    usernameInput,
                     "Use 3-30 letters, numbers, or underscores."
                 );
                 hasError = true;
@@ -63,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!isValidPassword(password)) {
                 showFieldError(
-                    registerForm.elements.password,
+                    passwordInput,
                     "Password does not meet all requirements."
                 );
                 hasError = true;
@@ -74,7 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 password !== confirmPassword
             ) {
                 showFieldError(
-                    registerForm.elements.confirm_password,
+                    confirmPasswordInput,
                     "Passwords do not match."
                 );
                 hasError = true;

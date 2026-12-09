@@ -1,7 +1,116 @@
 /* Authentication pages */
+.auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 88px);
+    min-height: min(720px, calc(100vh - 220px));
+}
+
+.auth-art {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    justify-self: center;
+}
+
+.login-santa {
+    display: block;
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.auth-art-caption {
+    margin: 16px 0 0;
+    color: var(--festive-gold);
+    font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.register-art {
+    max-width: 620px;
+}
+
+.register-scroll {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.requirements-panel {
+    position: absolute;
+    top: 17%;
+    right: 7%;
+    bottom: 17%;
+    left: 34%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 10px 8px 0;
+    color: #382d1f;
+    transform: rotate(-1deg);
+}
+
+.requirements-panel h2 {
+    margin: 0 0 8px;
+    color: #5B311A;
+    font-family: Georgia, serif;
+    font-size: clamp(0.9rem, 1.45vw, 1.2rem);
+    line-height: 1.15;
+    text-align: center;
+}
+
+.requirement-list {
+    display: grid;
+    gap: clamp(4px, 0.8vw, 9px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: Georgia, serif;
+    font-size: clamp(0.65rem, 1.1vw, 0.92rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.requirement-list li {
+    display: grid;
+    grid-template-columns: 1.3em 1fr;
+    align-items: start;
+    gap: 5px;
+}
+
+.requirement-icon {
+    color: #B3261E;
+    font-family: Arial, sans-serif;
+    font-size: 1.1em;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.requirement-list li.is-met .requirement-icon {
+    color: #176B35;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .auth-card {
     width: min(100%, 520px);
-    margin: 0 auto;
+    margin: 0 0 0 auto;
     padding: 32px;
 
     background-color: var(--pine-green);
@@ -101,8 +210,74 @@
     outline-offset: 3px;
 }
 
+@media (max-width: 900px) {
+    .auth-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+        gap: 28px;
+    }
+
+    .auth-card {
+        padding: 26px 22px;
+    }
+
+    .requirements-panel {
+        right: 6%;
+        left: 32%;
+    }
+
+    .requirement-list {
+        gap: 4px;
+    }
+}
+
+@media (max-width: 700px) {
+    .auth-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        min-height: 0;
+        max-width: 540px;
+        margin: 0 auto;
+    }
+
+    .auth-art {
+        max-width: 480px;
+    }
+
+    .login-santa {
+        max-height: 320px;
+    }
+
+    .auth-card {
+        width: 100%;
+        margin: 0;
+    }
+
+    .requirements-panel {
+        top: 17%;
+        right: 7%;
+        bottom: 17%;
+        left: 34%;
+        padding-right: 12px;
+    }
+
+    .requirements-panel h2 {
+        margin-bottom: 10px;
+        font-size: clamp(1rem, 4vw, 1.25rem);
+    }
+
+    .requirement-list {
+        gap: clamp(5px, 1.5vw, 9px);
+        font-size: clamp(0.72rem, 2.8vw, 0.92rem);
+    }
+}
+
 @media (max-width: 450px) {
     .auth-card {
         padding: 22px 16px;
+    }
+
+    .auth-art-caption {
+        margin-top: 8px;
+        font-size: 1.2rem;
     }
 }
