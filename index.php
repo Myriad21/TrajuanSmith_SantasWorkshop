@@ -12,10 +12,17 @@ require_once __DIR__ . '/includes/auth_validation.php';
     <meta name="description" content="Santa's Workshop Adaptive Sliding Puzzle Game">
     <title>Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
-    <script src="JS/auth.js" defer></script>
+    <link rel="stylesheet" href="css/home.css">
+    <script src="js/auth.js" defer></script>
+    <script src="js/home.js" defer></script>
 </head>
 
-<body>
+<body class="home-page" data-home-scene="opening">
+    <div class="home-background" aria-hidden="true">
+        <div class="home-background-image home-background-crisis"></div>
+        <div class="home-background-image home-background-poster"></div>
+    </div>
+
     <header class="site-header">
         <nav class="site-nav" aria-label="Main navigation">
             <a href="index.php" class="site-logo">
@@ -64,6 +71,111 @@ require_once __DIR__ . '/includes/auth_validation.php';
     </header>
 
     <main>
+        <section
+            class="home-scene home-opening"
+            data-background="opening"
+            aria-labelledby="opening-title"
+        >
+            <div class="story-card reveal-on-scroll">
+                <h1 id="opening-title">
+                    It's the Most Wonderful Time of the Year.
+                </h1>
+            </div>
+        </section>
+
+        <section
+            class="home-scene home-crisis"
+            data-background="crisis"
+            aria-labelledby="crisis-title"
+        >
+            <div class="story-card reveal-on-scroll">
+                <h2 id="crisis-title">However, Disaster Strucked!</h2>
+            </div>
+        </section>
+
+        <section
+            class="home-scene home-crisis"
+            data-background="crisis"
+            aria-labelledby="danger-title"
+        >
+            <div class="story-card reveal-on-scroll">
+                <h2 id="danger-title">Christmas is Now in Danger,</h2>
+            </div>
+        </section>
+
+        <section
+            class="home-scene home-crisis"
+            data-background="crisis"
+            aria-labelledby="save-title"
+        >
+            <div class="story-card reveal-on-scroll">
+                <h2 id="save-title">And Only You can Save It.</h2>
+            </div>
+        </section>
+
+        <section
+            class="home-scene home-recruitment"
+            data-background="recruitment"
+            aria-label="Santa needs your help to save Christmas"
+        ></section>
+
+        <section
+            class="home-scene home-entrance"
+            id="entrance"
+            data-background="entrance"
+            aria-labelledby="entrance-title"
+        >
+            <div class="entrance-content reveal-on-scroll">
+                <p class="countdown-label">Countdown to Christmas</p>
+                <div
+                    class="christmas-countdown"
+                    id="christmas-countdown"
+                    role="timer"
+                    aria-live="off"
+                    aria-label="Countdown to Christmas"
+                >
+                    <div class="countdown-unit">
+                        <span class="countdown-value" data-countdown="days">00</span>
+                        <span class="countdown-unit-label">Days</span>
+                    </div>
+                    <div class="countdown-unit">
+                        <span class="countdown-value" data-countdown="hours">00</span>
+                        <span class="countdown-unit-label">Hours</span>
+                    </div>
+                    <div class="countdown-unit">
+                        <span class="countdown-value" data-countdown="minutes">00</span>
+                        <span class="countdown-unit-label">Minutes</span>
+                    </div>
+                    <div class="countdown-unit">
+                        <span class="countdown-value" data-countdown="seconds">00</span>
+                        <span class="countdown-unit-label">Seconds</span>
+                    </div>
+                </div>
+
+                <h2 id="entrance-title">Are You Read to Save Christmas?</h2>
+                <p class="entrance-prompt">
+                    Choose wisely. The fate of the holidays is in your hands.
+                </p>
+
+                <div class="entrance-actions">
+                    <a class="button entrance-yes" href="register.php">
+                        Yes
+                    </a>
+                    <button
+                        class="button entrance-no"
+                        id="entrance-no"
+                        type="button"
+                        aria-describedby="no-button-hint"
+                    >
+                        No
+                    </button>
+                </div>
+                <p class="visually-hidden" id="no-button-hint">
+                    This button will move a few times. After its final message,
+                    activate it to return to the beginning.
+                </p>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">

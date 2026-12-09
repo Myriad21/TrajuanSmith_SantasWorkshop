@@ -9,17 +9,26 @@ function getDatabaseConnection(): PDO
         "DB_PASSWORD" => getenv("DB_PASSWORD") ?: null
     ];
 
-    $configPath = dirname(__DIR__, 6)
-        . "/santas_workshop_config.php";
+    $configPath = dirname(__DIR__)
+        . DIRECTORY_SEPARATOR
+        . "santas_workshop_config.php";
 
     if (is_readable($configPath)) {
-        $fileConfig = require $configPath;
-        if (is_array($fileConfig)) {
-            foreach ($config as $key => $value) {
-                if ($value === null &&
-                    isset($fileConfig[$key])) {
-                    $config[$key] = $fileConfig[$key];
-                }
+        require_once $configPath;
+
+        $constantValues = [
+            "DB_HOST" => defined("DB_HOST") ? DB_HOST : null,
+            "DB_NAME" => defined("DB_NAME") ? DB_NAME : null,
+            "DB_USER" => defined("DB_USER") ? DB_USER : null,
+            "DB_PASSWORD" =>
+                defined("DB_PASSWORD") ? DB_PASSWORD : null
+        ];
+
+        foreach ($config as $key => $value) {
+            if ($value === null &&
+                is_string($constantValues[$key]) &&
+                $constantValues[$key] !== '') {
+                $config[$key] = $constantValues[$key];
             }
         }
     }
