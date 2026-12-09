@@ -9,6 +9,7 @@ require_once __DIR__ . "/../includes/database.php";
 require_once __DIR__ . "/../includes/magic_repository.php";
 require_once __DIR__ . "/../includes/difficulty_config.php";
 require_once __DIR__ . "/../includes/puzzle_validation.php";
+require_once __DIR__ . "/../includes/hint_generator.php";
 
 $passed = 0;
 $failed = 0;
@@ -1752,6 +1753,303 @@ try {
         "Ledger preserves purchases across resets",
         3,
         count($expenditureStatement->fetchAll())
+    );
+
+    echo "\n=== Magic Hint Integration Tests ===\n\n";
+
+    $pdo->exec("SAVEPOINT hint_integration_test");
+
+    try {
+
+        // Provide temporary funds for integration testing
+
+        updateMagicStarBalance(
+            $pdo,
+            $testUserId,
+            0,
+            10
+        );
+
+        $integrationBoard = [
+            1, 2, 3, 4,
+            5, 6, 7, 8,
+            9, 10, 11, 12,
+            13, 14, 0, 15
+        ];
+
+        $integrationPath = [15];
+
+        $integrationResetCount = 1;
+
+            $validHintRequestId =
+            "assist_integration_valid_" . $playingSessionId;
+
+        $validHintPurchase = spendMagicStars(
+            $pdo,
+            $testUserId,
+            $playingSessionId,
+            "hint",
+            $integrationResetCount,
+            $validHintRequestId
+        );
+
+        $validHint = generateMagicHint(
+            $integrationBoard,
+            $integrationPath,
+            [],
+            4
+        );
+
+        runTest(
+            "Valid hint purchase succeeds",
+            true,
+            $validHintPurchase["success"]
+        );
+
+        runTest(
+            "Valid hint deducts two Magic Stars",
+            8,
+            $validHintPurchase["magicStars"]
+        );
+
+        runTest(
+            "Valid hint increments usage",
+            1,
+            $validHintPurchase["used"]
+        );
+
+        runTest(
+            "Valid hint recommends correct movement",
+            [
+                "tileIndex" => 15,
+                "tileValue" => 15,
+                "emptyIndex" => 14
+            ],
+            $validHint
+        );
+
+        runTest(
+            "Valid hint transaction exists",
+            true,
+            hasMagicRequest(
+                $pdo,
+                $validHintRequestId
+            )
+        );
+
+        runTest(
+            "Valid hint movement is legal",
+            true,
+            $validHint !== null &&
+            isLegalMove(
+                $integrationBoard,
+                $validHint["tileIndex"],
+                4
+            )
+        );
+
+            $invalidHintCases = [
+
+            "Illegal movement history" => [0],
+
+            "Already solved puzzle" => [15],
+
+            "Movement after completion" => [15, 14]
+
+        ];
+
+        $caseIndex = 0;
+
+        foreach ($invalidHintCases as $name => $history) {
+
+            $caseIndex++;
+
+            $requestId =
+                "assist_integration_invalid_" .
+                $playingSessionId . "_" . $caseIndex;
+
+            $pdo->exec("SAVEPOINT invalid_hint_test");
+
+            try {
+
+                // Provisionally process the purchase
+
+                $purchase = spendMagicStars(
+                    $pdo,
+                    $testUserId,
+                    $playingSessionId,
+                    "hint",
+                    $integrationResetCount,
+                    $requestId
+                );
+
+                runTest(
+                    "$name provisional purchase succeeds",
+                    true,
+                    $purchase["success"]
+                );
+
+                runTest(
+                    "$name provisionally deducts stars",
+                    6,
+                    $purchase["magicStars"]
+                );
+
+                // Attempt to generate a hint
+
+                $hint = generateMagicHint(
+                    $integrationBoard,
+                    $integrationPath,
+                    $history,
+                    4
+                );
+
+                runTest(
+                    "$name generates no hint",
+                    null,
+                    $hint
+                );
+
+            } finally {
+
+                // Reproduce the API's rollback behavior
+
+                $pdo->exec(
+                    "ROLLBACK TO SAVEPOINT invalid_hint_test"
+                );
+
+                $pdo->exec(
+                    "RELEASE SAVEPOINT invalid_hint_test"
+                );
+            }
+
+            // Verify that the player's balance is restored
+
+            $balanceStatement->execute([
+                "user_id" => $testUserId
+            ]);
+
+            runTest(
+                "$name restores Magic Star balance",
+                8,
+                (int) $balanceStatement->fetchColumn()
+            );
+
+            // Verify that assistance usage is restored
+
+            $assistanceStatement->execute([
+                "session_id" => $playingSessionId
+            ]);
+
+            $assistanceRecord =
+                $assistanceStatement->fetch();
+
+            runTest(
+                "$name restores hint usage",
+                1,
+                (int) $assistanceRecord["hints_used"]
+            );
+
+            runTest(
+                "$name preserves preview usage",
+                1,
+                (int) $assistanceRecord["previews_used"]
+            );
+
+            // Verify that the failed transaction is removed
+
+            runTest(
+                "$name removes provisional transaction",
+                false,
+                hasMagicRequest($pdo, $requestId)
+            );
+        }
+
+            $balanceStatement->execute([
+            "user_id" => $testUserId
+        ]);
+
+        runTest(
+            "Only successful hint affects final balance",
+            8,
+            (int) $balanceStatement->fetchColumn()
+        );
+
+        $expenditureStatement->execute([
+            "session_id" => $playingSessionId
+        ]);
+
+        runTest(
+            "Only successful hint adds ledger entry",
+            4,
+            count($expenditureStatement->fetchAll())
+        );
+
+        runTest(
+            "Successful hint transaction remains recorded",
+            true,
+            hasMagicRequest(
+                $pdo,
+                $validHintRequestId
+            )
+        );
+
+    } finally {
+
+        $pdo->exec(
+            "ROLLBACK TO SAVEPOINT hint_integration_test"
+        );
+
+        $pdo->exec(
+            "RELEASE SAVEPOINT hint_integration_test"
+        );
+    }
+
+    $balanceStatement->execute([
+        "user_id" => $testUserId
+    ]);
+
+    runTest(
+        "Integration cleanup restores original balance",
+        0,
+        (int) $balanceStatement->fetchColumn()
+    );
+
+    $assistanceStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    $assistanceRecord = $assistanceStatement->fetch();
+
+    runTest(
+        "Integration cleanup restores hint usage",
+        0,
+        (int) $assistanceRecord["hints_used"]
+    );
+
+    runTest(
+        "Integration cleanup preserves preview usage",
+        1,
+        (int) $assistanceRecord["previews_used"]
+    );
+
+    $expenditureStatement->execute([
+        "session_id" => $playingSessionId
+    ]);
+
+    runTest(
+        "Integration cleanup restores original ledger",
+        3,
+        count($expenditureStatement->fetchAll())
+    );
+
+    runTest(
+        "Integration cleanup removes test hint transaction",
+        false,
+        hasMagicRequest(
+            $pdo,
+            $validHintRequestId
+        )
     );
 
 } catch (Throwable $error) {
