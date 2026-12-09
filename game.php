@@ -15,6 +15,7 @@
     <script src="JS/timer.js" defer></script>
     <script src="JS/effects.js" defer></script>
     <script src="JS/audio.js" defer></script>
+    <script src="JS/api.js" defer></script>
     <script src="JS/game.js" defer></script>
 </head>
 
