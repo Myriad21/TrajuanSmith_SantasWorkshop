@@ -2,7 +2,7 @@
 
 function getDatabaseConnection(): PDO
 {
-    $configPath = dirname(__DIR__, 3)
+    $configPath = dirname(__DIR__, 6)
         . "/santas_workshop_config.php";
 
     if (!is_readable($configPath)) {

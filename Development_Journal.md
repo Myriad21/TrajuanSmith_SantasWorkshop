@@ -1,4 +1,5 @@
 ## December 2, 2026
+**Developer:** Trajuan Smith
 Revised the gameplay architecture after reviewing the Santa's Workshop assignment requirements and provided demonstration. The original proposal associated difficulty levels with board sizes. The revised implementation separates board dimensions from difficulty, allowing difficulty to control shuffle intensity and assistance allowances independently.
 
 Introduced Easy, Normal, and Hard difficulty configurations, with Adaptive mode initially assigning Easy. Updated the gameplay lifecycle to display a solved puzzle before shuffling, immediately respond to board-size selection, and prevent configuration changes during active gameplay. Added preliminary reset and abandonment functionality.
@@ -7,6 +8,7 @@ This design provides greater player control and supports future performance-base
 
 
 ## December 4, 2026
+**Developer:** Trajuan Smith
 Implemented elapsed-time tracking using a timestamp-based timer to maintain accurate gameplay duration. Integrated timer start, stop and reset behavior with the gameplay lifecycle.
 
 Added solved-board validation and centralized completion handling. Successful completion stops the timer, prevents further movements and captures the player's final statistics. Added protection against repeated local completion processing and implemented a Next Puzzle transition that restores the configuration stage.
@@ -20,6 +22,7 @@ Created a centered victory modal displaying completion time, total moves, diffic
 Integrated visual effects with the existing gameplay lifecycle and implemented reduced-motion support for accessibility. Confirmed that the implemented functionality works through manual testing.
 
 ## Dec 8, 2026
+**Developer:** Trajuan Smith
 
 Implemented smooth sliding tile animations while preserving legal movement validation, move tracking, keyboard interaction and victory detection.
 
@@ -28,3 +31,50 @@ Developed a dynamic festive audio system featuring three background music tracks
 Added user-controlled audio activation, volume adjustment and immediate audio termination. Integrated background music and victory sounds with the gameplay lifecycle, including puzzle resets, abandonment and successful completion.
 
 Manually tested tile animations, music progression, audio transitions and victory sound playback.
+
+
+### — MySQL Database Connection
+**Developer:** Trajuan Smith
+
+- Implemented a reusable PDO database connection function.
+- Separated database credentials from the GitHub repository.
+- Resolved incorrect configuration directory paths on CODD.
+- Diagnosed file permission restrictions affecting PHP access.
+- Verified PDO and MySQL driver availability.
+- Successfully executed a prepared SQL statement on CODD.
+- Identified secure configuration permissions as a remaining deployment task.
+
+### — Database Design and Initialization
+
+**Developer:** Trajuan Smith
+
+**Completed Tasks:**
+
+- Established a reusable PDO database connection to CODD's MariaDB 10.3.39 server.
+- Designed and implemented six database tables supporting puzzle configurations, player profiles, game sessions, adaptive difficulty, Magic Star transactions, and analytics.
+- Implemented primary keys, foreign keys, indexes, CHECK constraints, and unique constraints.
+- Added duplicate completion reward protection using a generated column.
+- Added persistent assistance tracking to distinguish assisted and unassisted gameplay sessions.
+- Successfully deployed all six tables to CODD.
+
+**Testing:**
+
+- Verified all six tables exist and use InnoDB.
+- Verified game session columns and transaction constraint definitions.
+- Confirmed invalid board sizes are rejected.
+- Successfully inserted and retrieved puzzle configuration data.
+- Confirmed foreign key enforcement.
+- Confirmed duplicate completion rewards are rejected.
+- Successfully rolled back temporary testing records.
+
+**Challenges and Resolutions:**
+
+- Resolved database configuration path and PHP file accessibility issues.
+- Corrected an outdated CODD deployment that initially caused an HTTP 403 response during database setup.
+- Used the MariaDB command-line interface to simplify database verification and constraint testing.
+
+**Outstanding Considerations:**
+
+- Review database credential permissions before final submission.
+- Coordinate authentication and profile integration with Hien.
+- Implement PHP APIs, adaptive difficulty evaluation, and Holiday Magic functionality.
