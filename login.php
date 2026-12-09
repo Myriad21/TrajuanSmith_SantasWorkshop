@@ -2,8 +2,9 @@
 session_start();
 
 require_once __DIR__ . '/includes/auth_validation.php';
+require_once __DIR__ . '/includes/database.php';
 
-if (isset($_SESSION['user'])) {
+if (isAuthenticated()) {
     header('Location: game.php');
     exit();
 }
@@ -33,10 +34,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        // Add prepared-statement lookup and password verification here
-        // when includes/database.php is configured for CODD.
-        $errors[] =
-            'Account login is not configured yet. Please try again after database setup.';
+        try {
+            $database = getDatabaseConnection();
+            $statement = $database->prepare(
+                'SELECT user_id, username, password_hash
+                 FROM sw_users
+                 WHERE username = ?
+                 LIMIT 1'
+            );
+            $statement->execute([$username]);
+            $user = $statement->fetch();
+
+            if ($user === false ||
+                !password_verify(
+                    $password,
+                    $user['password_hash']
+                )) {
+                $errors[] = 'Invalid username or password.';
+            } else {
+                $userId = (int) $user['user_id'];
+
+                if (password_needs_rehash(
+                    $user['password_hash'],
+                    PASSWORD_DEFAULT
+                )) {
+                    $rehash = $database->prepare(
+                        'UPDATE sw_users
+                         SET password_hash = ?
+                         WHERE user_id = ?'
+                    );
+                    $rehash->execute([
+                        password_hash($password, PASSWORD_DEFAULT),
+                        $userId
+                    ]);
+                }
+
+                setAuthenticatedUser(
+                    $userId,
+                    (string) $user['username']
+                );
+
+                header('Location: game.php');
+                exit();
+            }
+        } catch (PDOException $exception) {
+            $errors[] =
+                'Login could not be completed. Please try again.';
+        } catch (RuntimeException $exception) {
+            $errors[] =
+                'Login is unavailable. Please try again later.';
+        }
     }
 }
 ?>
@@ -87,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     id="profile-menu-dropdown"
                     hidden
                 >
-                    <?php if (isset($_SESSION['user'])): ?>
+                    <?php if (isAuthenticated()): ?>
                         <a href="profile.php">Profile</a>
                         <a href="logout.php">Logout</a>
                     <?php else: ?>

@@ -91,3 +91,28 @@ function validatePassword(string $password): array
 
     return $errors;
 }
+
+function isAuthenticated(): bool
+{
+    return isset($_SESSION['user_id'])
+        && is_int($_SESSION['user_id'])
+        && $_SESSION['user_id'] > 0;
+}
+
+function requireAuthentication(string $redirect = 'login.php'): void
+{
+    if (!isAuthenticated()) {
+        header('Location: ' . $redirect);
+        exit();
+    }
+}
+
+function setAuthenticatedUser(int $userId, string $username): void
+{
+    session_regenerate_id(true);
+
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['username'] = $username;
+
+    unset($_SESSION['auth_csrf_token']);
+}

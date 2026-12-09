@@ -2,6 +2,28 @@
 -- Project 3 - Web Development
 
 -- =========================================
+-- Authentication
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS sw_users (
+    user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    username VARCHAR(30) NOT NULL,
+
+    password_hash VARCHAR(255) NOT NULL,
+
+    created_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uq_sw_user_username (username)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================
 -- Table 1: Puzzle Configurations
 -- =========================================
 

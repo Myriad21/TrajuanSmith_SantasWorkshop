@@ -1,5 +1,7 @@
 <?php
 session_start();
+
+require_once __DIR__ . '/includes/auth_validation.php';
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +51,7 @@ session_start();
                     id="profile-menu-dropdown"
                     hidden
                 >
-                    <?php if (isset($_SESSION['user'])): ?>
+                    <?php if (isAuthenticated()): ?>
                         <a href="profile.php">Profile</a>
                         <a href="logout.php">Logout</a>
                     <?php else: ?>

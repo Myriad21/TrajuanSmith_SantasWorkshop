@@ -2,16 +2,35 @@
 
 function getDatabaseConnection(): PDO
 {
+    $config = [
+        "DB_HOST" => getenv("DB_HOST") ?: null,
+        "DB_NAME" => getenv("DB_NAME") ?: null,
+        "DB_USER" => getenv("DB_USER") ?: null,
+        "DB_PASSWORD" => getenv("DB_PASSWORD") ?: null
+    ];
+
     $configPath = dirname(__DIR__, 6)
         . "/santas_workshop_config.php";
 
-    if (!is_readable($configPath)) {
-        throw new RuntimeException(
-            "Database configuration is unavailable."
-        );
+    if (is_readable($configPath)) {
+        $fileConfig = require $configPath;
+        if (is_array($fileConfig)) {
+            foreach ($config as $key => $value) {
+                if ($value === null &&
+                    isset($fileConfig[$key])) {
+                    $config[$key] = $fileConfig[$key];
+                }
+            }
+        }
     }
 
-    $config = require $configPath;
+    foreach ($config as $key => $value) {
+        if (!is_string($value) || $value === '') {
+            throw new RuntimeException(
+                "Database configuration is unavailable."
+            );
+        }
+    }
 
     $host = $config["DB_HOST"];
     $database = $config["DB_NAME"];

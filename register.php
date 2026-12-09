@@ -2,8 +2,9 @@
 session_start();
 
 require_once __DIR__ . '/includes/auth_validation.php';
+require_once __DIR__ . '/includes/database.php';
 
-if (isset($_SESSION['user'])) {
+if (isAuthenticated()) {
     header('Location: game.php');
     exit();
 }
@@ -32,10 +33,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        // Add database uniqueness check and account insertion here when
-        // includes/database.php is configured for CODD.
-        $errors[] =
-            'Account storage is not configured yet. Please try again after database setup.';
+        try {
+            $database = getDatabaseConnection();
+
+            $database->beginTransaction();
+
+            $insertUser = $database->prepare(
+                'INSERT INTO sw_users (username, password_hash)
+                 VALUES (?, ?)'
+            );
+            $insertUser->execute([
+                $username,
+                password_hash($password, PASSWORD_DEFAULT)
+            ]);
+
+            $userId = (int) $database->lastInsertId();
+
+            $insertProfile = $database->prepare(
+                'INSERT INTO sw_player_profiles (user_id, display_name)
+                 VALUES (?, ?)'
+            );
+            $insertProfile->execute([
+                $userId,
+                $username
+            ]);
+
+            $database->commit();
+
+            setAuthenticatedUser($userId, $username);
+
+            header('Location: game.php');
+            exit();
+        } catch (PDOException $exception) {
+            if (isset($database) && $database->inTransaction()) {
+                $database->rollBack();
+            }
+
+            if ($exception->getCode() === '23000') {
+                $errors[] = 'Username is already registered.';
+            } else {
+                $errors[] =
+                    'Account registration could not be completed. Please try again.';
+            }
+        } catch (RuntimeException $exception) {
+            $errors[] =
+                'Account registration is unavailable. Please try again later.';
+        }
     }
 }
 ?>
@@ -86,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     id="profile-menu-dropdown"
                     hidden
                 >
-                    <?php if (isset($_SESSION['user'])): ?>
+                    <?php if (isAuthenticated()): ?>
                         <a href="profile.php">Profile</a>
                         <a href="logout.php">Logout</a>
                     <?php else: ?>
