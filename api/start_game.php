@@ -1,0 +1,255 @@
+<?php
+
+require_once __DIR__ . "/../includes/api_helpers.php";
+require_once __DIR__ . "/../includes/database.php";
+require_once __DIR__ . "/../includes/puzzle_validation.php";
+require_once __DIR__ . "/../includes/difficulty_config.php";
+require_once __DIR__ . "/../includes/puzzle_generator.php";
+
+requireRequestMethod("POST");
+
+$userId = requireAuthenticatedUser();
+
+requireCsrfToken();
+
+$data = readJsonRequest();
+
+$puzzleMode = $data["puzzleMode"] ?? null;
+
+$boardSize = $data["boardSize"] ?? null;
+
+$difficultyMode = $data["difficultyMode"] ?? null;
+
+$requestedDifficulty = $data["difficulty"] ?? null;
+
+if (!isValidPuzzleMode($puzzleMode)) {
+
+    sendJsonResponse(400, [
+        "success" => false,
+        "error" => "invalid_puzzle_mode",
+        "message" => "Unsupported puzzle mode."
+    ]);
+}
+
+if (!isValidBoardSize($boardSize)) {
+
+    sendJsonResponse(400, [
+        "success" => false,
+        "error" => "invalid_board_size",
+        "message" => "Unsupported board size."
+    ]);
+}
+
+if (!isValidDifficultyMode($difficultyMode)) {
+
+    sendJsonResponse(400, [
+        "success" => false,
+        "error" => "invalid_difficulty_mode",
+        "message" => "Unsupported difficulty mode."
+    ]);
+}
+
+if (
+    $difficultyMode === "manual" &&
+    !isValidDifficulty($requestedDifficulty)
+) {
+
+    sendJsonResponse(400, [
+        "success" => false,
+        "error" => "invalid_difficulty",
+        "message" => "Unsupported difficulty level."
+    ]);
+}
+
+$pdo = null;
+
+try {
+
+    $pdo = getDatabaseConnection();
+
+    $pdo->beginTransaction();
+
+    $profileStatement = $pdo->prepare(
+        "SELECT user_id, adaptive_difficulty, magic_stars
+         FROM sw_player_profiles
+         WHERE user_id = :user_id
+         FOR UPDATE"
+    );
+
+    $profileStatement->execute([
+        "user_id" => $userId
+    ]);
+
+    $profile = $profileStatement->fetch();
+
+    if (!$profile) {
+
+        $pdo->rollBack();
+
+        sendJsonResponse(404, [
+            "success" => false,
+            "error" => "profile_not_found",
+            "message" => "Player profile could not be found."
+        ]);
+    }
+
+    // Determine the player's actual difficulty
+    if ($difficultyMode === "adaptive") {
+
+        $difficulty = $profile["adaptive_difficulty"];
+
+    } else {
+
+        $difficulty = $requestedDifficulty;
+    }
+
+    $difficultyConfig = getDifficultyConfig($difficulty);
+
+    if ($difficultyConfig === null) {
+
+        throw new RuntimeException(
+            "Invalid stored difficulty configuration."
+        );
+    }
+
+    $shuffleCount = getShuffleCount(
+        $boardSize,
+        $difficulty
+    );
+
+    $hintLimit = $difficultyConfig["hintLimit"];
+
+    $previewLimit = $difficultyConfig["previewLimit"];
+
+    $magicStars = (int) $profile["magic_stars"];
+
+    // Generate the authoritative puzzle configuration
+    $puzzle = shuffleBoard(
+        $boardSize,
+        $shuffleCount
+    );
+
+    $initialBoard = $puzzle["board"];
+
+    $solutionPath = $puzzle["solutionPath"];
+
+    // Verify the generated puzzle before storing it
+    if (
+        !isValidSolutionPath(
+            $initialBoard,
+            $solutionPath,
+            $boardSize
+        )
+    ) {
+        throw new RuntimeException(
+            "Generated puzzle failed validation."
+        );
+    }
+
+    // Store the puzzle configuration
+    $puzzleStatement = $pdo->prepare(
+        "INSERT INTO sw_puzzle_configurations (
+            puzzle_mode,
+            board_size,
+            difficulty,
+            initial_board,
+            solution_path,
+            shuffle_count
+        ) VALUES (
+            :puzzle_mode,
+            :board_size,
+            :difficulty,
+            :initial_board,
+            :solution_path,
+            :shuffle_count
+        )"
+    );
+
+    $puzzleStatement->execute([
+        "puzzle_mode" => $puzzleMode,
+        "board_size" => $boardSize,
+        "difficulty" => $difficulty,
+        "initial_board" => json_encode(
+            $initialBoard,
+            JSON_THROW_ON_ERROR
+        ),
+        "solution_path" => json_encode(
+            $solutionPath,
+            JSON_THROW_ON_ERROR
+        ),
+        "shuffle_count" => $shuffleCount
+    ]);
+
+    $puzzleId = (int) $pdo->lastInsertId();
+
+    // Create the associated game session
+    $sessionStatement = $pdo->prepare(
+        "INSERT INTO sw_game_sessions (
+            user_id,
+            puzzle_id,
+            difficulty_mode,
+            status,
+            hint_limit,
+            preview_limit
+        ) VALUES (
+            :user_id,
+            :puzzle_id,
+            :difficulty_mode,
+            'playing',
+            :hint_limit,
+            :preview_limit
+        )"
+    );
+
+    $sessionStatement->execute([
+        "user_id" => $userId,
+        "puzzle_id" => $puzzleId,
+        "difficulty_mode" => $difficultyMode,
+        "hint_limit" => $hintLimit,
+        "preview_limit" => $previewLimit
+    ]);
+
+    $sessionId = (int) $pdo->lastInsertId();
+
+    // Permanently save both database records
+    $pdo->commit(); 
+
+    // Return the newly created game session
+    sendJsonResponse(201, [
+        "success" => true,
+        "message" => "Game session created successfully.",
+        "data" => [
+            "sessionId" => $sessionId,
+            "puzzleId" => $puzzleId,
+            "puzzleMode" => $puzzleMode,
+            "boardSize" => $boardSize,
+            "difficultyMode" => $difficultyMode,
+            "difficulty" => $difficulty,
+            "board" => $initialBoard,
+            "shuffleCount" => $shuffleCount,
+            "hintLimit" => $hintLimit,
+            "previewLimit" => $previewLimit,
+            "hintsUsed" => 0,
+            "previewsUsed" => 0,
+            "magicStars" => $magicStars,
+            "status" => "playing"
+        ]
+    ]);
+
+} catch (Throwable $error) {
+
+    if ($pdo !== null && $pdo->inTransaction()) {
+
+        $pdo->rollBack();
+    }
+
+    error_log(
+        "Start game error: " . $error->getMessage()
+    );
+
+    sendJsonResponse(500, [
+        "success" => false,
+        "error" => "start_game_failed",
+        "message" => "Unable to start the puzzle. Please try again."
+    ]);
+}
