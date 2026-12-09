@@ -104,3 +104,40 @@ Manually tested tile animations, music progression, audio transitions and victor
 - Implement authenticated gameplay API endpoints.
 - Connect JavaScript gameplay state to persistent MariaDB records.
 - Implement adaptive difficulty and Holiday Magic functionality.
+
+### — Reset and Abandon Game APIs
+
+- Implemented the Reset Game API to restore the original
+  puzzle and reset gameplay counters and assistance limits.
+- Preserved previously spent Magic Stars and assistance
+  history when resetting a puzzle.
+- Implemented the Abandon Game API to record unfinished
+  attempts without affecting adaptive difficulty or rewards.
+- Added account ownership checks, session status validation,
+  prepared statements, and database transaction handling.
+- Verified that both endpoints reject incorrect HTTP methods
+  and unauthenticated requests.
+- Deferred authenticated integration testing until the
+  account system is completed.
+
+
+### — Adaptive Difficulty Algorithm and Unit Testing
+
+**Developer:** Trajuan Smith
+
+**Work Completed:**
+
+- Implemented adaptive difficulty using puzzle completion times, move counts, board sizes, and difficulty-specific performance thresholds.
+- Established strong, average, and weak performance classifications.
+- Implemented eligibility rules to exclude abandoned, incomplete, manually configured, assisted, reset, and outdated-difficulty sessions from adaptation.
+- Developed consecutive performance streak tracking and gradual difficulty transitions between Easy, Normal, and Hard.
+- Implemented minimum and maximum difficulty boundaries.
+- Created 128 automated assertions covering performance thresholds, classification, eligibility, streak calculations, difficulty transitions, and the architecture anchor scenario.
+
+**Design Decisions:**
+
+Difficulty is independent of board size, allowing players to select their preferred puzzle dimensions while the adaptive system adjusts puzzle challenge and assistance allowances. Three consecutive strong or weak eligible performances trigger a difficulty transition, subject to the supported difficulty boundaries.
+
+**Next Steps:**
+
+Connect the adaptive difficulty algorithm to MySQL, retrieve persistent skill history, store updated recommendations, and integrate the algorithm into the authenticated puzzle completion endpoint.
