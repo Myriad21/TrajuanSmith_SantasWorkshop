@@ -3,6 +3,7 @@
 require_once __DIR__ . "/../includes/api_helpers.php";
 require_once __DIR__ . "/../includes/database.php";
 require_once __DIR__ . "/../includes/puzzle_validation.php";
+require_once __DIR__ . "/../includes/magic_repository.php";
 
 requireRequestMethod("POST");
 
@@ -300,12 +301,28 @@ try {
     // Include adaptation details in the completion result
     $completionResult["adaptation"] = $adaptationResult;
 
-    // Award Magic Stars here
+    // Award Magic Stars for the validated completion
+    $magicReward = awardCompletionMagicStars(
+        $pdo,
+        $userId,
+        $sessionId
+    );
+
+    // Include reward information in the completion result
+    $completionResult["magicReward"] = $magicReward;
 
     // Process additional completion features here
+    // Gift rewards and story progression will be integrated later.
 
-    // Temporary rollback until completion is implemented
-    $pdo->rollBack();
+    // Permanently save the completed game and rewards
+    $pdo->commit();
+
+    // Return the successful completion result
+    sendJsonResponse(200, [
+        "success" => true,
+        "message" => "Puzzle completed successfully.",
+        "data" => $completionResult
+    ]);
 
 } catch (Throwable $error) {
 
@@ -324,9 +341,3 @@ try {
         "message" => "Unable to save puzzle completion. Please try again."
     ]);
 }
-
-sendJsonResponse(501, [
-    "success" => false,
-    "error" => "endpoint_incomplete",
-    "message" => "Game completion is not implemented yet."
-]);
