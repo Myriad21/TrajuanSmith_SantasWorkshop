@@ -1,17 +1,36 @@
 const gameState = {
+    sessionId: null,
+    puzzleId: null,
+    resetCount: 0,
+
     boardSize: 4,
     board: [],
     initialBoard: [],
     solutionPath: [],
+    moveHistory: [],
     emptyIndex: null,
+
     moves: 0,
     elapsedTime: 0,
+
     difficultyMode: "adaptive",
     difficulty: "easy",
     adaptiveDifficulty: "easy",
+
     puzzleMode: "village",
+
+    magicStars: 0,
+    hintLimit: 0,
+    previewLimit: 0,
+    hintsUsed: 0,
+    previewsUsed: 0,
+    assistanceUsed: false,
+
     completionResult: null,
+
     isAnimating: false,
+    isRequestPending: false,
+
     status: "ready"
 };
 
@@ -63,10 +82,23 @@ function initializeGame() {
         gameState.boardSize
     );
 
+    gameState.sessionId = null;
+    gameState.puzzleId = null;
+    gameState.resetCount = 0;
+
     gameState.initialBoard = [];
     gameState.solutionPath = [];
+    gameState.moveHistory = [];
+
+    gameState.hintLimit = 0;
+    gameState.previewLimit = 0;
+    gameState.hintsUsed = 0;
+    gameState.previewsUsed = 0;
+    gameState.assistanceUsed = false;
+
     gameState.completionResult = null;
     gameState.isAnimating = false;
+    gameState.isRequestPending = false;
 
     gameState.emptyIndex = gameState.board.indexOf(0);
 
@@ -136,7 +168,9 @@ async function handleTileClick(tileIndex) {
 
     gameState.emptyIndex = updatedBoard.indexOf(0);
 
-    gameState.moves++;
+    gameState.moveHistory.push(tileIndex);
+
+    gameState.moves = gameState.moveHistory.length;
 
     const originalTile = document.querySelector(
         `#puzzle-board [data-index="${tileIndex}"]`
@@ -202,6 +236,17 @@ function shuffleAndPlay() {
     gameState.initialBoard = [...result.board];
     gameState.solutionPath = [...result.solutionPath];
 
+    gameState.moveHistory = [];
+
+    gameState.resetCount = 0;
+
+    gameState.hintLimit = difficultyConfig.hintLimit;
+    gameState.previewLimit = difficultyConfig.previewLimit;
+
+    gameState.hintsUsed = 0;
+    gameState.previewsUsed = 0;
+    gameState.assistanceUsed = false;
+
     gameState.emptyIndex = gameState.board.indexOf(0);
 
     gameState.moves = 0;
@@ -237,6 +282,12 @@ function resetPuzzle() {
         gameState.board.indexOf(0);
 
     gameState.moves = 0;
+    gameState.moveHistory = [];
+
+    gameState.resetCount++;
+
+    gameState.hintsUsed = 0;
+    gameState.previewsUsed = 0;
 
     renderBoard(
         gameState.board,
@@ -289,12 +340,25 @@ function completeGame() {
     stopSnowfall();
 
     gameState.completionResult = {
+        sessionId: gameState.sessionId,
+        puzzleId: gameState.puzzleId,
+
         puzzleMode: gameState.puzzleMode,
         boardSize: gameState.boardSize,
+
         difficultyMode: gameState.difficultyMode,
         difficulty: gameState.difficulty,
+
         moves: gameState.moves,
         elapsedTime: gameState.elapsedTime,
+        moveHistory: [...gameState.moveHistory],
+
+        resetCount: gameState.resetCount,
+
+        hintsUsed: gameState.hintsUsed,
+        previewsUsed: gameState.previewsUsed,
+        assistanceUsed: gameState.assistanceUsed,
+
         status: "completed"
     };
 
