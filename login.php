@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/auth_validation.php';
 require_once __DIR__ . '/includes/database.php';
 
 if (isAuthenticated()) {
-    header('Location: game.php');
+    header('Location: profile.php');
     exit();
 }
 
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (string) $user['username']
                 );
 
-                header('Location: game.php');
+                header('Location: profile.php');
                 exit();
             }
         } catch (PDOException $exception) {

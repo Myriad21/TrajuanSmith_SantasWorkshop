@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/auth_validation.php';
 require_once __DIR__ . '/includes/database.php';
 
 if (isAuthenticated()) {
-    header('Location: game.php');
+    header('Location: profile.php');
     exit();
 }
 
@@ -50,8 +50,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $userId = (int) $database->lastInsertId();
 
             $insertProfile = $database->prepare(
-                'INSERT INTO sw_player_profiles (user_id, display_name)
-                 VALUES (?, ?)'
+                "INSERT INTO sw_player_profiles (
+                    user_id,
+                    display_name,
+                    magic_stars,
+                    adaptive_difficulty
+                 ) VALUES (?, ?, 0, 'easy')"
             );
             $insertProfile->execute([
                 $userId,
@@ -62,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             setAuthenticatedUser($userId, $username);
 
-            header('Location: game.php');
+            header('Location: profile.php');
             exit();
         } catch (PDOException $exception) {
             if (isset($database) && $database->inTransaction()) {

@@ -356,3 +356,29 @@ CREATE TABLE IF NOT EXISTS sw_analytics (
     )
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================================
+-- Table 7: Gift Achievements
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS sw_gift_achievements (
+    user_id INT UNSIGNED NOT NULL,
+
+    gift_key VARCHAR(50) NOT NULL,
+
+    earned_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (user_id, gift_key),
+
+    CONSTRAINT fk_sw_gift_player
+        FOREIGN KEY (user_id)
+        REFERENCES sw_player_profiles(user_id)
+        ON DELETE CASCADE,
+
+    INDEX idx_sw_gift_earned (
+        user_id,
+        earned_at
+    )
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

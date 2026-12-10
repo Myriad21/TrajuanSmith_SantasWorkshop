@@ -1,0 +1,204 @@
+/* Profile page layout and winter themes */
+body.profile-page {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+body.profile-page.profile-day {
+    background-image:
+        linear-gradient(rgba(13, 33, 27, 0.35), rgba(13, 33, 27, 0.65)),
+        url("../assets/images/background/bright-snowy-bg.jpg");
+}
+
+body.profile-page.profile-night {
+    background-image:
+        linear-gradient(rgba(4, 10, 28, 0.55), rgba(4, 10, 28, 0.78)),
+        url("../assets/images/background/dark-winter-bg.jpg");
+}
+
+.profile-main {
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+    grid-template-areas:
+        "welcome stars"
+        "story gifts";
+    gap: 20px;
+}
+
+.profile-panel {
+    background: rgba(22, 61, 48, 0.94);
+    border: 1px solid var(--festive-gold);
+    border-radius: var(--panel-radius);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+
+.profile-night .profile-panel {
+    background: rgba(11, 20, 43, 0.94);
+    border-color: #7dcfff;
+    box-shadow:
+        0 0 18px rgba(125, 207, 255, 0.22),
+        0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+.welcome-panel {
+    grid-area: welcome;
+    min-height: 150px;
+    padding: 24px;
+}
+
+.welcome-heading-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.welcome-heading-row h1 {
+    margin: 0;
+    color: var(--festive-gold);
+    font-size: clamp(1.45rem, 3vw, 2.25rem);
+}
+
+.profile-night .welcome-heading-row h1 {
+    color: #dff3ff;
+}
+
+.display-name-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.display-name-input {
+    min-width: 220px;
+    max-width: 420px;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 2px solid var(--festive-gold);
+    border-radius: 6px;
+    color: var(--midnight-green);
+    background: var(--snow-white);
+    font: inherit;
+}
+
+.display-name-input:disabled {
+    display: none;
+}
+
+.profile-status {
+    min-height: 24px;
+    margin: 12px 0 0;
+    color: #ffe095;
+}
+
+.profile-status.is-error {
+    color: #ffaaaa;
+}
+
+.magic-panel {
+    grid-area: stars;
+    min-height: 150px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.magic-panel h2,
+.gift-panel h2 {
+    margin: 0 0 14px;
+    color: var(--festive-gold);
+}
+
+.magic-star-count {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.magic-star-count img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.story-panel {
+    grid-area: story;
+    min-height: 330px;
+    padding: 24px;
+}
+
+.story-placeholder {
+    min-height: 280px;
+}
+
+.gift-panel {
+    grid-area: gifts;
+    min-height: 330px;
+    padding: 20px;
+}
+
+.gift-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(70px, 1fr));
+    gap: 12px;
+}
+
+.gift-item {
+    min-width: 0;
+    padding: 8px 4px;
+    text-align: center;
+}
+
+.gift-item img {
+    width: 100%;
+    max-height: 78px;
+    object-fit: contain;
+}
+
+.gift-item.is-locked img {
+    filter: grayscale(1) brightness(0.55) contrast(1.15);
+    opacity: 0.78;
+}
+
+.gift-item.is-earned img {
+    filter: drop-shadow(0 5px 8px rgba(230, 195, 106, 0.55));
+}
+
+.gift-item span {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+}
+
+.profile-night .gift-grid {
+    text-shadow: 0 0 8px rgba(125, 207, 255, 0.35);
+}
+
+@media (max-width: 768px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "welcome"
+            "stars"
+            "story"
+            "gifts";
+    }
+
+    .story-placeholder {
+        min-height: 220px;
+    }
+}
