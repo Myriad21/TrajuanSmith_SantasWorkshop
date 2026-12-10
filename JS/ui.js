@@ -125,6 +125,32 @@ function updateGameControls() {
     document.getElementById("hint-button").disabled = true;
 
     document.getElementById("preview-button").disabled = true;
+
+    if (
+        gameState.isRequestPending ||
+        gameState.status === "connection_error"
+    ) {
+
+        const controlIds = [
+            "puzzle-mode",
+            "board-size",
+            "difficulty-mode",
+            "shuffle-button",
+            "reset-button",
+            "abandon-button",
+            "hint-button",
+            "preview-button"
+        ];
+
+        controlIds.forEach(id => {
+
+            const control = document.getElementById(id);
+
+            if (control) {
+                control.disabled = true;
+            }
+        });
+    }
 }
 
 function updateTimerDisplay(seconds) {
