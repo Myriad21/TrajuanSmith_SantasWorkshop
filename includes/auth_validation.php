@@ -22,23 +22,23 @@ function sanitizeTextInput(string $value): string
 
 function createCsrfToken(): string
 {
-    if (empty($_SESSION['auth_csrf_token'])) {
-        $_SESSION['auth_csrf_token'] =
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] =
             bin2hex(random_bytes(32));
     }
 
-    return $_SESSION['auth_csrf_token'];
+    return $_SESSION['csrf_token'];
 }
 
 function validateCsrfToken($token): bool
 {
     if (!is_string($token) ||
-        empty($_SESSION['auth_csrf_token'])) {
+        empty($_SESSION['csrf_token'])) {
         return false;
     }
 
     return hash_equals(
-        $_SESSION['auth_csrf_token'],
+        $_SESSION['csrf_token'],
         $token
     );
 }
@@ -114,5 +114,5 @@ function setAuthenticatedUser(int $userId, string $username): void
     $_SESSION['user_id'] = $userId;
     $_SESSION['username'] = $username;
 
-    unset($_SESSION['auth_csrf_token']);
+    unset($_SESSION['csrf_token']);
 }
