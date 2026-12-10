@@ -128,8 +128,8 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
     <title>Profile - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/profile.css">
-    <script src="js/auth.js" defer></script>
-    <script src="js/profile.js" defer></script>
+    <script src="JS/auth.js" defer></script>
+    <script src="JS/profile.js" defer></script>
 </head>
 <body class="profile-page <?= $themeClass ?>">
     <header class="site-header">

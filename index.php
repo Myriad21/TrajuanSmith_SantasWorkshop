@@ -13,8 +13,8 @@ require_once __DIR__ . '/includes/auth_validation.php';
     <title>Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/home.css">
-    <script src="js/auth.js" defer></script>
-    <script src="js/home.js" defer></script>
+    <script src="JS/auth.js" defer></script>
+    <script src="JS/home.js" defer></script>
 </head>
 
 <body class="home-page" data-home-scene="opening">
