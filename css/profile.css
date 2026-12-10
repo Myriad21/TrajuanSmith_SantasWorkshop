@@ -118,6 +118,8 @@ body.profile-page.profile-night {
 .gift-panel h2 {
     margin: 0 0 14px;
     color: var(--festive-gold);
+    text-align: center;
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
 .magic-star-count {
