@@ -1,8 +1,40 @@
+<?php
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+$isAuthenticated = filter_var(
+    $_SESSION["user_id"] ?? null,
+    FILTER_VALIDATE_INT,
+    ["options" => ["min_range" => 1]]
+) !== false;
+
+if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
+
+    $_SESSION["csrf_token"] = bin2hex(
+        random_bytes(32)
+    );
+}
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="authenticated"
+    content="<?= $isAuthenticated ? 'true' : 'false' ?>">
+
+    <meta name="csrf-token"
+        content="<?= htmlspecialchars(
+            $_SESSION["csrf_token"] ?? "",
+            ENT_QUOTES,
+            "UTF-8"
+    ) ?>">
 
     <title>Santa's Workshop | Play</title>
 

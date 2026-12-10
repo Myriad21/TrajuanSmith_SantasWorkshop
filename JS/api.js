@@ -25,6 +25,15 @@ function getCsrfToken() {
     return tokenElement?.content || "";
 }
 
+function isAuthenticatedPlayer() {
+
+    const authElement = document.querySelector(
+        'meta[name="authenticated"]'
+    );
+
+    return authElement?.content === "true";
+}
+
 async function sendApiRequest(endpoint, payload = {}) {
 
     const controller = new AbortController();
