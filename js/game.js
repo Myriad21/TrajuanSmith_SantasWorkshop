@@ -59,8 +59,12 @@ const difficultyLevels = {
 };
 
 function initializeGame() {
-    if (gameState.status === "playing" ||
-    gameState.isRequestPending) {
+    if (
+        gameState.status === "playing" ||
+        gameState.status === "awaiting_completion" ||
+        gameState.status === "connection_error" ||
+        gameState.isRequestPending
+    ) {
         return;
     }
 
@@ -343,6 +347,7 @@ function applyServerPuzzle(result) {
     gameState.resetCount = 0;
 
     gameState.magicStars = result.magicStars;
+    updateMagicStarDisplay();
 
     gameState.hintLimit = result.hintLimit;
     gameState.previewLimit = result.previewLimit;
@@ -680,7 +685,147 @@ function abandonLocalPuzzle() {
     initializeGame();
 }
 
-function completeGame() {
+async function completeGame() {
+
+    if (
+        gameState.status !== "playing" ||
+        gameState.isRequestPending ||
+        !isBoardSolved(
+            gameState.board,
+            gameState.boardSize
+        )
+    ) {
+        return;
+    }
+
+    if (gameState.connectionMode === "local") {
+
+        completeLocalGame();
+
+        showCompletionRewards(
+            gameState.completionResult
+        );
+
+        return;
+    }
+
+    gameState.isRequestPending = true;
+
+    gameState.status = "awaiting_completion";
+
+    stopTimer();
+    stopSnowfall();
+    stopAllAudio();
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateGameControls();
+
+    document.getElementById("game-status").textContent =
+        "Puzzle solved! Verifying your completion...";
+
+    try {
+
+        const result = await completeGameRequest(
+            gameState.sessionId,
+            gameState.resetCount,
+            [...gameState.moveHistory]
+        );
+
+        applyServerCompletion(result);
+
+    } catch (error) {
+
+        console.error("Completion error:", error);
+
+        gameState.status = "connection_error";
+
+        document.getElementById("game-status").textContent =
+            "Puzzle solved, but your saved completion could not be confirmed. "
+            + (error.message || "Reload the page before continuing.");
+
+    } finally {
+
+        gameState.isRequestPending = false;
+
+        updateGameControls();
+    }
+}
+
+function applyServerCompletion(result) {
+
+    if (
+        !result ||
+        result.sessionId !== gameState.sessionId ||
+        result.puzzleId !== gameState.puzzleId ||
+        result.resetCount !== gameState.resetCount ||
+        result.status !== "completed" ||
+        result.moves !== gameState.moveHistory.length ||
+        !Number.isInteger(result.elapsedTime) ||
+        result.elapsedTime < 0 ||
+        !result.adaptation ||
+        !result.magicReward ||
+        !Object.hasOwn(
+            difficultyLevels,
+            result.adaptation.recommendedDifficulty
+        ) ||
+        !Number.isInteger(result.magicReward.magicStars) ||
+        result.magicReward.magicStars < 0
+    ) {
+
+        throw new ApiError(
+            "The server returned an invalid completion response.",
+            "invalid_completion_response"
+        );
+    }
+
+    gameState.moves = result.moves;
+    gameState.elapsedTime = result.elapsedTime;
+
+    gameState.hintsUsed = result.hintsUsed;
+    gameState.previewsUsed = result.previewsUsed;
+    gameState.assistanceUsed = result.assistanceUsed;
+
+    gameState.magicStars =
+        result.magicReward.magicStars;
+
+    gameState.adaptiveDifficulty =
+        result.adaptation.recommendedDifficulty;
+
+    gameState.completionResult = result;
+
+    gameState.status = "completed";
+
+    renderBoard(
+        gameState.board,
+        gameState.boardSize
+    );
+
+    updateMoveCounter(gameState.moves);
+
+    updateCompletionTimer(
+        gameState.elapsedTime
+    );
+
+    updateMagicStarDisplay();
+
+    updateGameControls();
+
+    document.getElementById("game-status").textContent =
+        "Congratulations! Your puzzle completion has been saved.";
+
+    showVictoryModal(gameState.completionResult);
+
+    showCompletionRewards(gameState.completionResult);
+
+    playVictoryConfetti();
+    playVictorySound();
+}
+
+function completeLocalGame() {
     if (gameState.status !== "playing") {
         return;
     }
@@ -689,27 +834,6 @@ function completeGame() {
         gameState.board,
         gameState.boardSize
     )) {
-        return;
-    }
-
-    if (gameState.connectionMode === "server") {
-
-        stopTimer();
-        stopSnowfall();
-        stopAllAudio();
-
-        gameState.status = "awaiting_completion";
-
-        renderBoard(
-            gameState.board,
-            gameState.boardSize
-        );
-
-        updateGameControls();
-
-        document.getElementById("game-status").textContent =
-            "Puzzle solved. Server completion integration is pending.";
-
         return;
     }
 
@@ -749,7 +873,7 @@ function completeGame() {
     updateGameControls();
 
     document.getElementById("game-status").textContent =
-        "Congratulations! You completed the puzzle!";
+        "Puzzle completed in visit-only mode. Progress was not saved.";
 
     showVictoryModal(gameState.completionResult);
     playVictoryConfetti();

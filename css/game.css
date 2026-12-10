@@ -451,6 +451,32 @@ body {
     outline-offset: 4px;
 }
 
+#victory-rewards {
+    margin-top: 15px;
+    padding: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    text-align: center;
+}
+
+#victory-rewards p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+}
+
+#victory-magic-reward {
+    color: #ffd76a;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+#victory-adaptation {
+    font-weight: bold;
+}
+
+#victory-rewards p:empty {
+    display: none;
+}
+
 
 /* Responsive layout */
 

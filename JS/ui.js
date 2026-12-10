@@ -128,6 +128,7 @@ function updateGameControls() {
 
     if (
         gameState.isRequestPending ||
+        gameState.status === "awaiting_completion" ||
         gameState.status === "connection_error"
     ) {
 
@@ -235,6 +236,134 @@ function hideVictoryModal() {
     }
 
     clearConfetti();
+}
+
+function updateCompletionTimer(seconds) {
+
+    const minutes = Math.floor(seconds / 60);
+
+    const remainingSeconds = seconds % 60;
+
+    document.getElementById("timer").textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(remainingSeconds).padStart(2, "0");
+}
+
+function updateMagicStarDisplay() {
+
+    document.getElementById("magic-points").textContent =
+        gameState.magicStars;
+}
+
+function showCompletionRewards(result) {
+
+    const rewards =
+        document.getElementById("victory-rewards");
+
+    const magicReward =
+        document.getElementById("victory-magic-reward");
+
+    const magicBalance =
+        document.getElementById("victory-magic-balance");
+
+    const performance =
+        document.getElementById("victory-performance");
+
+    const adaptation =
+        document.getElementById("victory-adaptation");
+
+    const streak =
+        document.getElementById("victory-streak");
+
+    rewards.hidden = false;
+
+    magicReward.textContent = "";
+    magicBalance.textContent = "";
+    performance.textContent = "";
+    adaptation.textContent = "";
+    streak.textContent = "";
+
+    // Visit-only completion
+
+    if (!result.magicReward || !result.adaptation) {
+
+        magicReward.textContent =
+            "Visit-only completion";
+
+        magicBalance.textContent =
+            "Rewards and progress are not saved.";
+
+        return;
+    }
+
+    // Persistent Magic Star rewards
+
+    magicReward.textContent =
+        `⭐ Magic Stars earned: +${result.magicReward.starsEarned}`;
+
+    magicBalance.textContent =
+        `Total Magic Stars: ${result.magicReward.magicStars}`;
+
+    const adaptiveResult = result.adaptation;
+
+    // Check adaptation eligibility
+
+    if (!adaptiveResult.eligible) {
+
+        adaptation.textContent =
+            "This run does not affect your adaptive difficulty.";
+
+        return;
+    }
+
+    // Display performance classification
+
+    const rating = adaptiveResult.performanceRating;
+
+    performance.textContent =
+        `Performance: ${rating.charAt(0).toUpperCase()}${rating.slice(1)}`;
+
+    const previousDifficulty =
+        difficultyLevels[
+            adaptiveResult.previousDifficulty
+        ].name;
+
+    const recommendedDifficulty =
+        difficultyLevels[
+            adaptiveResult.recommendedDifficulty
+        ].name;
+
+    // Display difficulty transition
+
+    if (adaptiveResult.difficultyChanged) {
+
+        adaptation.textContent =
+            `Adaptive difficulty: ${previousDifficulty} → ${recommendedDifficulty}`;
+
+    } else {
+
+        adaptation.textContent =
+            `Next adaptive difficulty: ${recommendedDifficulty}`;
+    }
+
+    // Display performance streak
+
+    if (adaptiveResult.strongStreak > 0) {
+
+        streak.textContent =
+            `Strong performance streak: ${adaptiveResult.strongStreak}/3`;
+
+    } else if (adaptiveResult.weakStreak > 0) {
+
+        streak.textContent =
+            `Weak performance streak: ${adaptiveResult.weakStreak}/3`;
+
+    } else {
+
+        streak.textContent =
+            "Performance streak: 0/3";
+    }
 }
 
 document.getElementById("victory-modal")

@@ -153,7 +153,7 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
         <section class="game-assistance">
             <h2>Holiday Magic</h2>
 
-            <p>Magic Points: <span id="magic-points">0</span></p>
+            <p>Magic Stars: <span id="magic-points">0</span></p>
 
             <button id="hint-button" disabled>Hint</button>
             <button id="preview-button" disabled>Preview Image</button>
@@ -201,6 +201,20 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
             </div>
 
             <h3 id="victory-mode"></h3>
+
+            <div id="victory-rewards" hidden>
+
+                <p id="victory-magic-reward"></p>
+
+                <p id="victory-magic-balance"></p>
+
+                <p id="victory-performance"></p>
+
+                <p id="victory-adaptation"></p>
+
+                <p id="victory-streak"></p>
+
+            </div>
 
             <button id="dismiss-victory" type="button" disabled>
                 Congratulations!
