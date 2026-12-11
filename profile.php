@@ -111,93 +111,25 @@ try {
 
         $progressStatement = $database->prepare(
             'SELECT
-                sp.chapter_number,
-                sp.status,
-                sp.game_session_id,
-                gs.status AS game_status
-             FROM sw_story_progress sp
-             LEFT JOIN sw_game_sessions gs
-                ON gs.session_id = sp.game_session_id
-                AND gs.user_id = sp.user_id
-             WHERE sp.user_id = ?
-             ORDER BY sp.chapter_number'
+                chapter_number,
+                status,
+                game_session_id
+             FROM sw_story_progress
+             WHERE user_id = ?
+             ORDER BY chapter_number'
         );
+
         $progressStatement->execute([$userId]);
 
-        $progressRows = $progressStatement->fetchAll();
-        $updateProgress = $database->prepare(
-            "UPDATE sw_story_progress
-             SET
-                status = ?,
-                game_session_id = ?,
-                completed_at = CASE
-                    WHEN ? = 'completed'
-                    THEN COALESCE(completed_at, CURRENT_TIMESTAMP)
-                    ELSE NULL
-                END
-             WHERE user_id = ? AND chapter_number = ?"
-        );
-
-        foreach ($progressRows as $progressRow) {
+        foreach ($progressStatement->fetchAll() as $progressRow) {
             $chapter = (int) $progressRow['chapter_number'];
-            $status = (string) $progressRow['status'];
-            $sessionId = $progressRow['game_session_id'] === null
-                ? null
-                : (int) $progressRow['game_session_id'];
-            $gameStatus = $progressRow['game_status'];
 
-            if ($status !== 'completed' && $gameStatus === 'completed') {
-                $updateProgress->execute([
-                    'completed',
-                    $sessionId,
-                    'completed',
-                    $userId,
-                    $chapter
-                ]);
-                $status = 'completed';
-            } elseif (
-                $status === 'in_progress' &&
-                $gameStatus === 'abandoned'
-            ) {
-                $updateProgress->execute([
-                    'unlocked',
-                    null,
-                    'unlocked',
-                    $userId,
-                    $chapter
-                ]);
-                $status = 'unlocked';
-                $sessionId = null;
-            }
+            $storyProgress[$chapter] = (string) $progressRow['status'];
 
-            $storyProgress[$chapter] = $status;
-            $storySessionIds[$chapter] = $sessionId;
-        }
-
-        if ($storyProgress[1] === 'completed') {
-            $database->prepare(
-                "UPDATE sw_story_progress
-                 SET
-                    status = 'unlocked',
-                    unlocked_at = COALESCE(unlocked_at, CURRENT_TIMESTAMP)
-                 WHERE user_id = ? AND chapter_number = 2 AND status = 'locked'"
-            )->execute([$userId]);
-            if ($storyProgress[2] === 'locked') {
-                $storyProgress[2] = 'unlocked';
-            }
-        }
-
-        if ($storyProgress[2] === 'completed') {
-            $database->prepare(
-                "UPDATE sw_story_progress
-                 SET
-                    status = 'unlocked',
-                    unlocked_at = COALESCE(unlocked_at, CURRENT_TIMESTAMP)
-                 WHERE user_id = ? AND chapter_number = 3 AND status = 'locked'"
-            )->execute([$userId]);
-            if ($storyProgress[3] === 'locked') {
-                $storyProgress[3] = 'unlocked';
-            }
+            $storySessionIds[$chapter] =
+                $progressRow['game_session_id'] === null
+                    ? null
+                    : (int) $progressRow['game_session_id'];
         }
 
         $database->commit();
@@ -444,15 +376,17 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                                     </summary>
                                     <div class="story-chapter-content">
                                         <p><?= htmlspecialchars($chapter['story'], ENT_QUOTES, 'UTF-8') ?></p>
-                                        <button
-                                            type="button"
-                                            class="story-continue-button"
-                                            data-story-chapter="<?= $chapterNumber ?>"
-                                            data-puzzle-mode="<?= htmlspecialchars($chapter['mode'], ENT_QUOTES, 'UTF-8') ?>"
-                                            data-session-id="<?= $chapterStatus === 'in_progress' && $existingSessionId !== null ? (int) $existingSessionId : '' ?>"
-                                        >
-                                            <?= $chapterStatus === 'completed' ? 'Replay Chapter' : 'Continue' ?>
-                                        </button>
+                                        <?php if ($chapterStatus !== 'completed'): ?>
+                                            <button
+                                                type="button"
+                                                class="story-continue-button"
+                                                data-story-chapter="<?= $chapterNumber ?>"
+                                                data-puzzle-mode="<?= htmlspecialchars($chapter['mode'], ENT_QUOTES, 'UTF-8') ?>"
+                                                data-session-id="<?= $chapterStatus === 'in_progress' && $existingSessionId !== null ? (int) $existingSessionId : '' ?>"
+                                            >
+                                                Continue
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 </details>
                             <?php endif; ?>

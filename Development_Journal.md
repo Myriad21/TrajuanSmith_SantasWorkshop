@@ -240,3 +240,41 @@ Connect the adaptive difficulty algorithm to MySQL, retrieve persistent skill hi
 Magic Hint recommendations were successfully returned by the backend, but the visual highlight did not appear because the browser was using an outdated cached stylesheet. The issue was identified through computed-style inspection and resolved through cache invalidation and stylesheet versioning.
 
 **Status:** Completed and functionally verified.
+
+
+### December 11, 2026 — Story Mode Integration Investigation
+
+- Deployed the Story Mode database schema to CODD MariaDB.
+- Verified profile access, Magic Star balance retrieval, and Story Mode navigation.
+- Identified a session mismatch between Story Mode initialization and the existing gameplay engine.
+- Confirmed through MariaDB queries that Chapter 1 was linked to session 151, while sessions 152 and 153 were successfully completed independently.
+- Determined that the mismatch prevented Chapter 1 completion and subsequent chapter unlocking.
+- Planned integration changes to unify puzzle initialization, session linkage, difficulty selection, chapter progression, and victory navigation.
+
+#### Story Mode Integration and Regression Testing
+
+**Issue Identified:**
+
+Story Mode was not properly integrated with the main gameplay system. Completing puzzles launched through the profile did not consistently update chapter progression because the gameplay session was not correctly associated with the selected story chapter.
+
+**Implementation:**
+
+- Integrated Story Mode parameters into the centralized JavaScript game state.
+- Connected chapter-specific puzzle modes to the existing gameplay engine.
+- Enabled all supported board sizes and manual or adaptive difficulty selection within Story Mode.
+- Implemented server-side chapter access validation and automatic game-session linking.
+- Integrated chapter completion and subsequent chapter unlocking into the existing database completion transaction.
+- Implemented chapter-specific victory messages and story continuation navigation.
+- Preserved Holiday Magic, puzzle resets, completion rewards and adaptive difficulty eligibility rules.
+- Disabled the redundant story-session linking endpoint.
+- Removed duplicate progression updates from the profile page and removed unsupported chapter replay buttons.
+
+**Testing and Results:**
+
+Successfully completed all three story chapters and unlocked the final ending. Verified chapter access restrictions, account isolation, persistent progression, duplicate completion protection, Holiday Magic compatibility, puzzle resets and regular authenticated and guest gameplay.
+
+Database records confirmed that completed chapters remained associated with their corresponding game sessions and that subsequent chapters were unlocked correctly.
+
+**Outcome:**
+
+Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.

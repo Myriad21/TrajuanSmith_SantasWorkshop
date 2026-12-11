@@ -131,7 +131,8 @@ function startGameRequest(
     puzzleMode,
     boardSize,
     difficultyMode,
-    difficulty
+    difficulty,
+    storyChapter = null
 ) {
 
     return sendApiRequest("start_game.php", {
@@ -139,11 +140,11 @@ function startGameRequest(
         puzzleMode,
         boardSize,
         difficultyMode,
-        difficulty
+        difficulty,
+        storyChapter
 
     });
 }
-
 
 function resetGameRequest(sessionId) {
 

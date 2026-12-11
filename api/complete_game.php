@@ -122,6 +122,40 @@ try {
         ]);
     }
 
+    // Retrieve and lock the player's story progress
+    $storyStatement = $pdo->prepare(
+        "SELECT
+            chapter_number,
+            status,
+            game_session_id
+        FROM sw_story_progress
+        WHERE user_id = :user_id
+        ORDER BY chapter_number
+        FOR UPDATE"
+    );
+
+    $storyStatement->execute([
+        "user_id" => $userId
+    ]);
+
+    $storyProgress = [];
+    $completedStoryChapter = null;
+
+    foreach ($storyStatement->fetchAll() as $chapter) {
+
+        $chapterNumber = (int) $chapter["chapter_number"];
+
+        $storyProgress[$chapterNumber] = $chapter;
+
+        if (
+            $chapter["game_session_id"] !== null &&
+            (int) $chapter["game_session_id"] === $sessionId
+        ) {
+
+            $completedStoryChapter = $chapterNumber;
+        }
+    }
+
     // Retrieve the game session and original puzzle
     $sessionStatement = $pdo->prepare(
         "SELECT
@@ -174,6 +208,43 @@ try {
             "error" => "invalid_session_status",
             "message" => "Only active puzzles can be completed."
         ]);
+    }
+
+    // Validate the linked story chapter
+    if ($completedStoryChapter !== null) {
+
+        $storyPuzzleModes = [
+            1 => "village",
+            2 => "workshop",
+            3 => "forest"
+        ];
+
+        $currentChapter =
+            $storyProgress[$completedStoryChapter];
+
+        if (
+            !isset($storyPuzzleModes[$completedStoryChapter]) ||
+            $currentChapter["status"] !== "in_progress" ||
+            $gameSession["puzzle_mode"] !==
+                $storyPuzzleModes[$completedStoryChapter] ||
+            (
+                $completedStoryChapter > 1 &&
+                (
+                    $storyProgress[
+                        $completedStoryChapter - 1
+                    ]["status"] ?? null
+                ) !== "completed"
+            )
+        ) {
+
+            $pdo->rollBack();
+
+            sendJsonResponse(409, [
+                "success" => false,
+                "error" => "invalid_story_progress",
+                "message" => "This story chapter cannot be completed."
+            ]);
+        }
     }
 
     // Reject completion requests from previous attempts
@@ -322,8 +393,80 @@ try {
     // Include reward information in the completion result
     $completionResult["magicReward"] = $magicReward;
 
-    // Process additional completion features here
-    // Gift rewards and story progression will be integrated later.
+    // Process Story Mode progression
+    $storyResult = null;
+
+    if ($completedStoryChapter !== null) {
+
+        // Mark the current chapter as completed
+        $completeChapterStatement = $pdo->prepare(
+            "UPDATE sw_story_progress
+            SET
+                status = 'completed',
+                completed_at = CURRENT_TIMESTAMP
+            WHERE user_id = :user_id
+                AND chapter_number = :chapter_number
+                AND game_session_id = :session_id
+                AND status = 'in_progress'"
+        );
+
+        $completeChapterStatement->execute([
+            "user_id" => $userId,
+            "chapter_number" => $completedStoryChapter,
+            "session_id" => $sessionId
+        ]);
+
+        if ($completeChapterStatement->rowCount() !== 1) {
+
+            throw new RuntimeException(
+                "Unable to complete the story chapter."
+            );
+        }
+
+        $nextChapter = null;
+
+        // Unlock the next chapter if one exists
+        if ($completedStoryChapter < 3) {
+
+            $nextChapter = $completedStoryChapter + 1;
+
+            $unlockStatement = $pdo->prepare(
+                "UPDATE sw_story_progress
+                SET
+                    status = 'unlocked',
+                    unlocked_at = COALESCE(
+                        unlocked_at,
+                        CURRENT_TIMESTAMP
+                    )
+                WHERE user_id = :user_id
+                    AND chapter_number = :chapter_number
+                    AND status = 'locked'"
+            );
+
+            $unlockStatement->execute([
+                "user_id" => $userId,
+                "chapter_number" => $nextChapter
+            ]);
+
+            if ($unlockStatement->rowCount() !== 1) {
+
+                throw new RuntimeException(
+                    "Unable to unlock the next story chapter."
+                );
+            }
+        }
+
+        $storyResult = [
+            "completedChapter" => $completedStoryChapter,
+            "nextChapter" => $nextChapter,
+            "storyCompleted" => $completedStoryChapter === 3
+        ];
+    }
+
+    // Include Story Mode progression in the response
+    $completionResult["story"] = $storyResult;
+
+    // Gift reward integration remains separate.
 
     // Permanently save the completed game and rewards
     $pdo->commit();

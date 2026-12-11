@@ -108,7 +108,9 @@ function updateGameControls() {
         isPlaying || isCompleted;
 
     document.getElementById("puzzle-mode").disabled =
-        isPlaying || isCompleted;
+        gameState.isStoryMode ||
+        isPlaying ||
+        isCompleted;
 
     document.getElementById("difficulty-mode").disabled =
         isPlaying || isCompleted;
@@ -119,8 +121,23 @@ function updateGameControls() {
     shuffleButton.disabled =
         gameState.status !== "ready" && !isCompleted;
 
-    shuffleButton.textContent =
-        isCompleted ? "Next Puzzle" : "Shuffle & Play";
+    const story =
+        gameState.completionResult?.story;
+
+    if (isCompleted && story) {
+
+        shuffleButton.textContent =
+            story.storyCompleted
+                ? "Return to Profile"
+                : "Continue Story";
+
+    } else {
+
+        shuffleButton.textContent =
+            isCompleted
+                ? "Next Puzzle"
+                : "Shuffle & Play";
+    }
 
     document.getElementById("reset-button").disabled =
         !isPlaying;
@@ -197,6 +214,41 @@ function showVictoryModal(result) {
         return;
     }
 
+    const story = result.story ?? null;
+
+    const victoryTitle =
+        document.getElementById("victory-title");
+
+    const victoryDescription =
+        document.getElementById("victory-description");
+
+    // Reset the default victory messages
+    victoryTitle.textContent = "Puzzle Complete!";
+
+    victoryDescription.textContent =
+        "You've restored a little more Christmas magic!";
+
+    // Customize Story Mode victories
+    if (story) {
+
+        if (story.storyCompleted) {
+
+            victoryTitle.textContent =
+                "Christmas Is Saved!";
+
+            victoryDescription.textContent =
+                "You completed all three chapters and restored the magic of Christmas!";
+
+        } else {
+
+            victoryTitle.textContent =
+                "Chapter Complete!";
+
+            victoryDescription.textContent =
+                storyChapters[story.completedChapter].title;
+        }
+    }
+
     document.getElementById("victory-time").textContent =
         document.getElementById("timer").textContent;
 
@@ -208,8 +260,29 @@ function showVictoryModal(result) {
     ).textContent =
         document.getElementById("difficulty").textContent;
 
-    document.getElementById("victory-mode").textContent =
-        `${puzzleNames[result.puzzleMode]} Restored!`;
+    const victoryMode =
+        document.getElementById("victory-mode");
+
+    if (story) {
+
+        if (story.storyCompleted) {
+
+            victoryMode.textContent =
+                "All three chapters completed!";
+
+        } else {
+
+            victoryMode.textContent =
+                `Chapter ${story.nextChapter} Unlocked: ${
+                    storyChapters[story.nextChapter].title
+                }`;
+        }
+
+    } else {
+
+        victoryMode.textContent =
+            `${puzzleNames[result.puzzleMode]} Restored!`;
+    }
 
     victoryDismissAllowed = false;
 
@@ -220,12 +293,23 @@ function showVictoryModal(result) {
     modal.showModal();
 
     victoryDismissTimeout = setTimeout(function () {
+
         victoryDismissAllowed = true;
 
         dismissButton.disabled = false;
 
-        dismissButton.textContent =
-            "Click anywhere to dismiss";
+        if (story) {
+
+            dismissButton.textContent =
+                story.storyCompleted
+                    ? "Return to Profile"
+                    : "Continue Story";
+
+        } else {
+
+            dismissButton.textContent =
+                "Click anywhere to dismiss";
+        }
 
     }, 2000);
 }
@@ -621,11 +705,26 @@ function showMagicHint(hint, duration = 5) {
 }
 
 document.getElementById("victory-modal")
-    .addEventListener("click", function () {
+    .addEventListener("click", function (event) {
 
-        if (victoryDismissAllowed) {
-            hideVictoryModal();
+        if (!victoryDismissAllowed) {
+            return;
         }
+
+        const story =
+            gameState.completionResult?.story;
+
+        if (story) {
+
+            if (event.target.closest("#dismiss-victory")) {
+
+                window.location.href = "profile.php";
+            }
+
+            return;
+        }
+
+        hideVictoryModal();
 
     });
 
@@ -634,7 +733,12 @@ document.getElementById("victory-modal")
 
         event.preventDefault();
 
+        if (gameState.completionResult?.story) {
+            return;
+        }
+
         if (victoryDismissAllowed) {
+
             hideVictoryModal();
         }
 

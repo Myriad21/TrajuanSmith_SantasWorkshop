@@ -43,12 +43,12 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <link rel="stylesheet" href="css/animations.css">
 
     <script src="JS/puzzle.js" defer></script>
-    <script src="JS/ui.js" defer></script>
+    <script src="JS/ui.js?v=story-victory-1" defer></script>
     <script src="JS/timer.js" defer></script>
     <script src="JS/effects.js" defer></script>
     <script src="JS/audio.js" defer></script>
     <script src="JS/api.js" defer></script>
-    <script src="JS/game.js" defer></script>
+    <script src="JS/game.js?v=story-victory-1" defer></script>
 </head>
 
 <body>
