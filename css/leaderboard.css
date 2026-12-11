@@ -1,0 +1,154 @@
+body.leaderboard-page {
+    background-color: #1d120c;
+    background-image:
+        linear-gradient(rgba(20, 11, 7, 0.62), rgba(20, 11, 7, 0.78)),
+        url("../assets/images/background/fireplace.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+.leaderboard-main {
+    width: min(100% - 32px, 980px);
+}
+
+.leaderboard-panel {
+    padding: 26px;
+    border: 1px solid var(--festive-gold);
+    border-radius: var(--panel-radius);
+    background: rgba(22, 61, 48, 0.94);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+}
+
+.leaderboard-heading-row {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.leaderboard-heading-row h1 {
+    margin: 0;
+    color: var(--festive-gold);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+.leaderboard-eyebrow {
+    margin: 0 0 4px;
+    color: #ffe095;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.leaderboard-filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.leaderboard-filter {
+    display: grid;
+    gap: 5px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.leaderboard-filter select {
+    min-width: 150px;
+    min-height: 44px;
+    padding: 8px 34px 8px 10px;
+    border: 2px solid var(--festive-gold);
+    border-radius: 6px;
+    color: #172f25;
+    background: var(--snow-white);
+    font: inherit;
+}
+
+.leaderboard-status {
+    min-height: 24px;
+    margin: 0 0 12px;
+    color: #ffe095;
+}
+
+.leaderboard-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(255, 224, 149, 0.35);
+    border-radius: 8px;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--snow-white);
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.leaderboard-table th {
+    color: #ffe095;
+    background: rgba(0, 0, 0, 0.24);
+}
+
+.leaderboard-table tbody tr {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.leaderboard-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.leaderboard-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.leaderboard-top-three {
+    background: rgba(230, 195, 106, 0.16) !important;
+}
+
+.leaderboard-rank {
+    display: inline-block;
+    min-width: 28px;
+    font-weight: 800;
+}
+
+.leaderboard-medal {
+    margin-left: 6px;
+    font-size: 1.25rem;
+}
+
+.leaderboard-empty-row td {
+    height: 76px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .leaderboard-panel {
+        padding: 18px;
+    }
+
+    .leaderboard-heading-row {
+        align-items: start;
+    }
+
+    .leaderboard-filters,
+    .leaderboard-filter {
+        width: 100%;
+    }
+
+    .leaderboard-filter select {
+        width: 100%;
+    }
+}

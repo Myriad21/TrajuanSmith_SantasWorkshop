@@ -255,3 +255,18 @@ Magic Hint recommendations were successfully returned by the backend, but the vi
 
 - Checked PHP syntax for `profile.php`.
 - Checked JavaScript syntax for `js/profile.js`.
+
+## December 11, 2026 — Public Leaderboard
+
+**Developer:** Hien Dao
+
+- Added a public `leaderboard.php` page titled "Nice List" with the fireplace background.
+- Added a reusable leaderboard repository that calculates average elapsed time from completed sessions and ranks players fastest first.
+- Added board-size and difficulty filters with a public `api/leaderboard.php` JSON endpoint.
+- Displayed gold, silver, and bronze medals for the top three players and included completed-game and average-move columns.
+- Preserved the existing header, account menu, profile, and game-page behavior.
+
+**Testing:**
+
+- Checked PHP syntax for `leaderboard.php`, `api/leaderboard.php`, and `includes/leaderboard_repository.php`.
+- Checked JavaScript syntax for `js/leaderboard.js`.
