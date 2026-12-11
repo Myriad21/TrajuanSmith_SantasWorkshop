@@ -138,12 +138,201 @@ body.profile-page.profile-night {
 
 .story-panel {
     grid-area: story;
-    min-height: 330px;
+    min-width: 0;
     padding: 24px;
 }
 
-.story-placeholder {
-    min-height: 280px;
+.story-section h2,
+.performance-placeholder h2 {
+    margin: 0;
+    color: var(--festive-gold);
+    font-size: clamp(1.35rem, 2.7vw, 1.9rem);
+}
+
+.profile-night .story-section h2,
+.profile-night .performance-placeholder h2 {
+    color: #dff3ff;
+}
+
+.story-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.story-eyebrow {
+    margin: 0 0 4px;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.story-progress {
+    margin: 0;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.story-chapters {
+    display: grid;
+    gap: 12px;
+}
+
+.story-chapter {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.story-chapter summary,
+.story-chapter-locked {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    margin: 0;
+    padding: 12px 16px;
+    color: var(--snow-white);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.story-chapter summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.story-chapter summary::-webkit-details-marker {
+    display: none;
+}
+
+.story-chapter summary::after {
+    content: "+";
+    margin-left: 8px;
+    font-size: 1.25rem;
+}
+
+.story-chapter[open] summary::after {
+    content: "−";
+}
+
+.story-chapter summary:focus-visible {
+    outline: 3px solid var(--festive-gold);
+    outline-offset: -3px;
+}
+
+.story-chapter-icon {
+    display: inline-grid;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.story-chapter-status {
+    margin-left: auto;
+    color: #ffe095;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.story-chapter summary > span:nth-child(2) {
+    min-width: 0;
+}
+
+.story-chapter-content {
+    padding: 0 16px 16px;
+}
+
+.story-chapter-content p,
+.performance-placeholder p {
+    margin: 0 0 16px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+}
+
+.story-chapter.is-completed {
+    border: 2px solid #55d68b;
+    background: rgba(36, 116, 68, 0.48);
+}
+
+.profile-night .story-chapter.is-completed {
+    background: rgba(24, 93, 67, 0.58);
+}
+
+.story-chapter.is-completed .story-chapter-icon {
+    color: #102f1d;
+    background: #75efa4;
+}
+
+.story-chapter.is-locked {
+    border-color: rgba(190, 198, 208, 0.3);
+    background: rgba(75, 82, 92, 0.56);
+}
+
+.story-chapter-locked {
+    color: #c1c6ce;
+}
+
+.story-chapter-locked span:first-child {
+    font-size: 1.15rem;
+}
+
+.story-continue-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid var(--festive-gold);
+    border-radius: 6px;
+    color: #172f25;
+    background: var(--festive-gold);
+    font: inherit;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.story-continue-button:hover {
+    filter: brightness(1.08);
+}
+
+.story-continue-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.story-continue-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.story-status {
+    min-height: 24px;
+    margin: 12px 0 0;
+    color: #ffe095;
+}
+
+.story-status.is-error {
+    color: #ffaaaa;
+}
+
+.performance-placeholder {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.performance-placeholder p {
+    margin: 8px 0 0;
 }
 
 .gift-panel {
@@ -200,7 +389,16 @@ body.profile-page.profile-night {
             "gifts";
     }
 
-    .story-placeholder {
-        min-height: 220px;
+    .story-panel {
+        padding: 18px;
+    }
+
+    .story-chapter summary,
+    .story-chapter-locked {
+        padding: 11px 12px;
+    }
+
+    .story-chapter-status {
+        font-size: 0.72rem;
     }
 }

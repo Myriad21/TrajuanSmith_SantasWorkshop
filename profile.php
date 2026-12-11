@@ -12,6 +12,12 @@ $csrfToken = createCsrfToken();
 $profile = null;
 $profileError = '';
 $profileStatus = '';
+$storyProgress = [
+    1 => 'unlocked',
+    2 => 'locked',
+    3 => 'locked'
+];
+$storySessionIds = [];
 
 try {
     $database = getDatabaseConnection();
@@ -80,6 +86,128 @@ try {
         // The inventory remains locked until the gift table is deployed.
         $earnedGiftKeys = [];
     }
+
+    $database->beginTransaction();
+
+    try {
+        $ensureStoryProgress = $database->prepare(
+            "INSERT IGNORE INTO sw_story_progress (
+                user_id,
+                chapter_number,
+                status,
+                unlocked_at
+             ) VALUES (?, ?, ?, IF(? = 'unlocked', CURRENT_TIMESTAMP, NULL))"
+        );
+
+        for ($chapter = 1; $chapter <= 3; $chapter++) {
+            $initialStatus = $chapter === 1 ? 'unlocked' : 'locked';
+            $ensureStoryProgress->execute([
+                $userId,
+                $chapter,
+                $initialStatus,
+                $initialStatus
+            ]);
+        }
+
+        $progressStatement = $database->prepare(
+            'SELECT
+                sp.chapter_number,
+                sp.status,
+                sp.game_session_id,
+                gs.status AS game_status
+             FROM sw_story_progress sp
+             LEFT JOIN sw_game_sessions gs
+                ON gs.session_id = sp.game_session_id
+                AND gs.user_id = sp.user_id
+             WHERE sp.user_id = ?
+             ORDER BY sp.chapter_number'
+        );
+        $progressStatement->execute([$userId]);
+
+        $progressRows = $progressStatement->fetchAll();
+        $updateProgress = $database->prepare(
+            "UPDATE sw_story_progress
+             SET
+                status = ?,
+                game_session_id = ?,
+                completed_at = CASE
+                    WHEN ? = 'completed'
+                    THEN COALESCE(completed_at, CURRENT_TIMESTAMP)
+                    ELSE NULL
+                END
+             WHERE user_id = ? AND chapter_number = ?"
+        );
+
+        foreach ($progressRows as $progressRow) {
+            $chapter = (int) $progressRow['chapter_number'];
+            $status = (string) $progressRow['status'];
+            $sessionId = $progressRow['game_session_id'] === null
+                ? null
+                : (int) $progressRow['game_session_id'];
+            $gameStatus = $progressRow['game_status'];
+
+            if ($status !== 'completed' && $gameStatus === 'completed') {
+                $updateProgress->execute([
+                    'completed',
+                    $sessionId,
+                    'completed',
+                    $userId,
+                    $chapter
+                ]);
+                $status = 'completed';
+            } elseif (
+                $status === 'in_progress' &&
+                $gameStatus === 'abandoned'
+            ) {
+                $updateProgress->execute([
+                    'unlocked',
+                    null,
+                    'unlocked',
+                    $userId,
+                    $chapter
+                ]);
+                $status = 'unlocked';
+                $sessionId = null;
+            }
+
+            $storyProgress[$chapter] = $status;
+            $storySessionIds[$chapter] = $sessionId;
+        }
+
+        if ($storyProgress[1] === 'completed') {
+            $database->prepare(
+                "UPDATE sw_story_progress
+                 SET
+                    status = 'unlocked',
+                    unlocked_at = COALESCE(unlocked_at, CURRENT_TIMESTAMP)
+                 WHERE user_id = ? AND chapter_number = 2 AND status = 'locked'"
+            )->execute([$userId]);
+            if ($storyProgress[2] === 'locked') {
+                $storyProgress[2] = 'unlocked';
+            }
+        }
+
+        if ($storyProgress[2] === 'completed') {
+            $database->prepare(
+                "UPDATE sw_story_progress
+                 SET
+                    status = 'unlocked',
+                    unlocked_at = COALESCE(unlocked_at, CURRENT_TIMESTAMP)
+                 WHERE user_id = ? AND chapter_number = 3 AND status = 'locked'"
+            )->execute([$userId]);
+            if ($storyProgress[3] === 'locked') {
+                $storyProgress[3] = 'unlocked';
+            }
+        }
+
+        $database->commit();
+    } catch (PDOException $exception) {
+        if ($database->inTransaction()) {
+            $database->rollBack();
+        }
+
+        throw $exception;
+    }
 } catch (PDOException $exception) {
     $profileError = 'Profile information is currently unavailable.';
 } catch (RuntimeException $exception) {
@@ -92,6 +220,31 @@ $displayName = $profile
 $magicStars = $profile
     ? (int) $profile['magic_stars']
     : 0;
+$storyChapters = [
+    [
+        'number' => 1,
+        'title' => 'The Missing Presents',
+        'mode' => 'village',
+        'story' => "It was Christmas Eve in the North Pole, and everything was almost ready for Santa's big journey around the world. The elves had finished wrapping thousands of presents, the reindeer were preparing for takeoff, and Santa was checking his famous Naughty and Nice List. But just as the final preparations were underway, disaster struck! A large number of Christmas presents had mysteriously disappeared from the storage area. Without the presents, Santa wouldn't be able to deliver gifts to children around the world. Santa asks for your help investigating the strange disappearance. Your journey begins in the beautiful Christmas Village, where clues may reveal what happened to the missing presents. Explore the snowy village and piece together the puzzle to uncover the mystery. Can you help Santa find the missing presents before Christmas Eve is ruined?"
+    ],
+    [
+        'number' => 2,
+        'title' => 'Trouble at the Workshop',
+        'mode' => 'workshop',
+        'story' => "With the missing presents finally recovered, Santa and the elves return to the workshop to prepare for Christmas. However, another problem quickly appears! The gift-making machines have suddenly stopped working, and some have even started producing strange and broken toys. The elves are worried because there isn't enough time to make all the remaining presents before Santa's departure. Something has caused the workshop machines to malfunction, and Christmas is running out of time. Santa asks you to step in once again and help the elves repair their machines. By completing the sliding puzzle, you will help restore the workshop and get the gift-making equipment working again. The elves are counting on you to bring the workshop back to life. With teamwork, determination, and a little Christmas magic, you might just get everything ready in time!"
+    ],
+    [
+        'number' => 3,
+        'title' => 'The Enchanted Forest',
+        'mode' => 'forest',
+        'story' => "With the workshop working again and the presents ready, Santa prepares his sleigh for the big journey. But suddenly, he discovers that the Christmas magic powering his sleigh is disappearing! Without this magic, the reindeer won't be able to fly, and Santa won't be able to deliver the presents. Santa learns that the missing magic can be found deep inside the Enchanted Forest, where glowing lights illuminate the snowy trees and a mysterious frozen stream flows through the woods. A friendly reindeer has been spotted wandering through the forest, and Santa believes it may know where the Christmas magic is hidden. Your final adventure begins as you enter the beautiful Enchanted Forest. Follow the glowing lights, find the magical energy, and help the reindeer recover the missing Christmas magic. Complete the puzzle to restore the forest's enchantment and bring the magic back to Santa's sleigh. This is your final challenge, and Christmas is depending on you!"
+    ]
+];
+$storyEnding =
+    'You did it! The missing presents have been recovered, the workshop machines are working again, and the Christmas magic has returned to the Enchanted Forest. The friendly reindeer is reunited with Santa, and the magical energy has restored the power of his sleigh. Back at the North Pole, the elves celebrate as they load the presents onto the sleigh. Everything is finally ready for Christmas Eve! Santa thanks you for your bravery and hard work. With the reindeer leading the way, Santa takes off into the beautiful night sky to deliver presents to children all around the world. The Christmas Village shines brightly, the workshop is filled with joy, and the Enchanted Forest glows with magic once again. Thanks to you, Christmas has been saved! Santa leaves you with one final message: "The greatest Christmas magic comes from helping others and bringing happiness to the world. Merry Christmas!"';
+$storyComplete = $storyProgress[1] === 'completed'
+    && $storyProgress[2] === 'completed'
+    && $storyProgress[3] === 'completed';
 
 $rewardFiles = glob(
     __DIR__ . '/assets/images/rewards/*.{png,jpg,jpeg}',
@@ -125,10 +278,12 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Santa's Workshop player profile">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
     <title>Profile - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/profile.css">
     <script src="JS/auth.js" defer></script>
+    <script src="JS/api.js" defer></script>
     <script src="JS/profile.js" defer></script>
 </head>
 <body class="profile-page <?= $themeClass ?>">
@@ -243,7 +398,96 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
             </section>
 
             <section class="profile-panel story-panel" aria-label="Story mode and performance summary">
-                <div class="story-placeholder"></div>
+                <section class="story-section" aria-labelledby="story-heading">
+                    <div class="story-heading">
+                        <div>
+                            <p class="story-eyebrow">A North Pole adventure</p>
+                            <h2 id="story-heading">Saving Christmas</h2>
+                        </div>
+                        <p class="story-progress">
+                            <?= count(array_filter($storyProgress, function ($status) {
+                                return $status === 'completed';
+                            })) ?> of 3 chapters complete
+                        </p>
+                    </div>
+
+                    <div class="story-chapters">
+                        <?php foreach ($storyChapters as $chapter): ?>
+                            <?php
+                            $chapterNumber = $chapter['number'];
+                            $chapterStatus = $storyProgress[$chapterNumber];
+                            $chapterClass = 'story-chapter is-' . $chapterStatus;
+                            $existingSessionId = $storySessionIds[$chapterNumber] ?? null;
+                            ?>
+                            <?php if ($chapterStatus === 'locked'): ?>
+                                <div class="<?= htmlspecialchars($chapterClass, ENT_QUOTES, 'UTF-8') ?>">
+                                    <h3 class="story-chapter-locked">
+                                        <span aria-hidden="true">&#128274;</span>
+                                        <span>Chapter <?= $chapterNumber ?> — <?= htmlspecialchars($chapter['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    </h3>
+                                </div>
+                            <?php else: ?>
+                                <details
+                                    class="<?= htmlspecialchars($chapterClass, ENT_QUOTES, 'UTF-8') ?>"
+                                    <?= $chapterNumber === 1 && $chapterStatus === 'unlocked' ? 'open' : '' ?>
+                                >
+                                    <summary>
+                                        <span class="story-chapter-icon" aria-hidden="true">
+                                            <?= $chapterStatus === 'completed' ? '&#10003;' : '&#128275;' ?>
+                                        </span>
+                                        <span>Chapter <?= $chapterNumber ?> — <?= htmlspecialchars($chapter['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="story-chapter-status">
+                                            <?= $chapterStatus === 'completed'
+                                                ? 'Completed'
+                                                : ($chapterStatus === 'in_progress' ? 'In progress' : 'Unlocked') ?>
+                                        </span>
+                                    </summary>
+                                    <div class="story-chapter-content">
+                                        <p><?= htmlspecialchars($chapter['story'], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <button
+                                            type="button"
+                                            class="story-continue-button"
+                                            data-story-chapter="<?= $chapterNumber ?>"
+                                            data-puzzle-mode="<?= htmlspecialchars($chapter['mode'], ENT_QUOTES, 'UTF-8') ?>"
+                                            data-session-id="<?= $chapterStatus === 'in_progress' && $existingSessionId !== null ? (int) $existingSessionId : '' ?>"
+                                        >
+                                            <?= $chapterStatus === 'completed' ? 'Replay Chapter' : 'Continue' ?>
+                                        </button>
+                                    </div>
+                                </details>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+
+                        <?php if ($storyComplete): ?>
+                            <details class="story-chapter is-completed story-ending">
+                                <summary>
+                                    <span class="story-chapter-icon" aria-hidden="true">&#10003;</span>
+                                    <span>Final Ending — Christmas Is Saved!</span>
+                                    <span class="story-chapter-status">Unlocked</span>
+                                </summary>
+                                <div class="story-chapter-content">
+                                    <p><?= htmlspecialchars($storyEnding, ENT_QUOTES, 'UTF-8') ?></p>
+                                    <a class="story-continue-button" href="leaderboard.php">
+                                        View Leaderboard
+                                    </a>
+                                </div>
+                            </details>
+                        <?php else: ?>
+                            <div class="story-chapter is-locked">
+                                <h3 class="story-chapter-locked">
+                                    <span aria-hidden="true">&#128274;</span>
+                                    <span>Final Ending — Christmas Is Saved!</span>
+                                </h3>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <p class="story-status" id="story-status" role="status" aria-live="polite"></p>
+                </section>
+
+                <section class="performance-placeholder" aria-labelledby="performance-heading">
+                    <h2 id="performance-heading">Performance</h2>
+                    <p>Your puzzle performance summary will appear here in a future update.</p>
+                </section>
             </section>
 
             <section class="profile-panel gift-panel" aria-labelledby="gift-heading">
