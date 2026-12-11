@@ -12,6 +12,7 @@ $csrfToken = createCsrfToken();
 $profile = null;
 $profileError = '';
 $profileStatus = '';
+$gameSessions = [];
 $storyProgress = [
     1 => 'unlocked',
     2 => 'locked',
@@ -68,6 +69,34 @@ try {
     );
     $profileStatement->execute([$userId]);
     $profile = $profileStatement->fetch();
+
+    $gameSessions = [];
+    $gameSessionStatement = $database->prepare(
+        'SELECT
+            gs.status,
+            gs.elapsed_time,
+            gs.started_at,
+            pc.puzzle_mode,
+            pc.board_size,
+            pc.difficulty
+         FROM sw_game_sessions gs
+         INNER JOIN sw_puzzle_configurations pc
+            ON pc.puzzle_id = gs.puzzle_id
+         WHERE gs.user_id = ?
+         ORDER BY gs.started_at DESC, gs.session_id DESC'
+    );
+    $gameSessionStatement->execute([$userId]);
+
+    foreach ($gameSessionStatement->fetchAll() as $gameSession) {
+        $gameSessions[] = [
+            'status' => (string) $gameSession['status'],
+            'elapsed_time' => (int) $gameSession['elapsed_time'],
+            'started_at' => (string) $gameSession['started_at'],
+            'puzzle_mode' => (string) $gameSession['puzzle_mode'],
+            'board_size' => (int) $gameSession['board_size'],
+            'difficulty' => (string) $gameSession['difficulty']
+        ];
+    }
 
     $earnedGiftKeys = [];
     try {
@@ -245,6 +274,42 @@ $storyEnding =
 $storyComplete = $storyProgress[1] === 'completed'
     && $storyProgress[2] === 'completed'
     && $storyProgress[3] === 'completed';
+
+$totalGameCount = count($gameSessions);
+$completedGameCount = 0;
+$endedElapsedTotal = 0;
+$endedGameCount = 0;
+
+foreach ($gameSessions as $gameSession) {
+    if ($gameSession['status'] === 'completed') {
+        $completedGameCount++;
+    }
+
+    if ($gameSession['status'] !== 'playing') {
+        $endedElapsedTotal += $gameSession['elapsed_time'];
+        $endedGameCount++;
+    }
+}
+
+$completionRate = $totalGameCount > 0
+    ? ($completedGameCount / $totalGameCount) * 100
+    : 0;
+$averageElapsedTime = $endedGameCount > 0
+    ? (int) round($endedElapsedTotal / $endedGameCount)
+    : null;
+
+function formatProfileElapsedTime(int $elapsedSeconds): string
+{
+    $hours = intdiv($elapsedSeconds, 3600);
+    $minutes = intdiv($elapsedSeconds % 3600, 60);
+    $seconds = $elapsedSeconds % 60;
+
+    if ($hours > 0) {
+        return sprintf('%d:%02d:%02d', $hours, $minutes, $seconds);
+    }
+
+    return sprintf('%02d:%02d', $minutes, $seconds);
+}
 
 $rewardFiles = glob(
     __DIR__ . '/assets/images/rewards/*.{png,jpg,jpeg}',
@@ -484,9 +549,88 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                     <p class="story-status" id="story-status" role="status" aria-live="polite"></p>
                 </section>
 
-                <section class="performance-placeholder" aria-labelledby="performance-heading">
+                <section class="performance-section" aria-labelledby="performance-heading">
                     <h2 id="performance-heading">Performance</h2>
-                    <p>Your puzzle performance summary will appear here in a future update.</p>
+                    <div class="performance-summary" aria-label="Performance summary">
+                        <div class="performance-stat">
+                            <span>Average elapsed time</span>
+                            <strong id="average-elapsed-time">
+                                <?= $averageElapsedTime === null
+                                    ? 'No finished games'
+                                    : formatProfileElapsedTime($averageElapsedTime) ?>
+                            </strong>
+                        </div>
+                        <div class="performance-stat">
+                            <span>Completion rate</span>
+                            <strong id="completion-rate">
+                                <?= number_format($completionRate, 1) ?>%
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="performance-table-wrap">
+                        <table class="performance-table">
+                            <caption class="visually-hidden">
+                                Game history, with ten sessions per page
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Elapsed time</th>
+                                    <th scope="col">Puzzle mode</th>
+                                    <th scope="col">Board size</th>
+                                    <th scope="col">Difficulty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="performance-table-body">
+                                <?php if ($gameSessions === []): ?>
+                                    <tr class="performance-empty-row">
+                                        <td colspan="5">No puzzles played yet.</td>
+                                    </tr>
+                                <?php else: ?>
+                                    <?php foreach ($gameSessions as $gameSession): ?>
+                                        <?php
+                                        $status = $gameSession['status'];
+                                        $modeLabels = [
+                                            'village' => "Christmas Village",
+                                            'workshop' => "Santa's Workshop",
+                                            'forest' => 'Enchanted Forest'
+                                        ];
+                                        $modeLabel = $modeLabels[$gameSession['puzzle_mode']] ?? 'Unknown';
+                                        $statusLabel = ucfirst($status);
+                                        ?>
+                                        <tr class="performance-row" data-session-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
+                                            <td>
+                                                <span class="game-status game-status-<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
+                                                    <?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <?= $status === 'playing'
+                                                    ? 'Ongoing'
+                                                    : formatProfileElapsedTime($gameSession['elapsed_time']) ?>
+                                            </td>
+                                            <td><?= htmlspecialchars($modeLabel, ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= (int) $gameSession['board_size'] ?>x<?= (int) $gameSession['board_size'] ?></td>
+                                            <td><?= htmlspecialchars(ucfirst($gameSession['difficulty']), ENT_QUOTES, 'UTF-8') ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="performance-pagination" aria-label="Game history pagination">
+                        <button type="button" id="performance-prev" disabled>
+                            <span aria-hidden="true">&larr;</span> Back
+                        </button>
+                        <span id="performance-page-status" aria-live="polite">
+                            <?= $totalGameCount > 0 ? 'Page 1 of ' . (int) ceil($totalGameCount / 10) : 'No games' ?>
+                        </span>
+                        <button type="button" id="performance-next" disabled>
+                            Next <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
                 </section>
             </section>
 

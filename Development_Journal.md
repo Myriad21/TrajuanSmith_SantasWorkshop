@@ -240,3 +240,18 @@ Connect the adaptive difficulty algorithm to MySQL, retrieve persistent skill hi
 Magic Hint recommendations were successfully returned by the backend, but the visual highlight did not appear because the browser was using an outdated cached stylesheet. The issue was identified through computed-style inspection and resolved through cache invalidation and stylesheet versioning.
 
 **Status:** Completed and functionally verified.
+
+## December 11, 2026 — Profile Performance Summary
+
+**Developer:** Hien Dao
+
+- Added a player game-history section to the profile page using the authenticated player's `sw_game_sessions` records joined with puzzle configuration data.
+- Added status, elapsed-time, puzzle-mode, board-size, and difficulty columns with sessions sorted newest-first by start time.
+- Added ten-row client-side pagination with clearly disabled backward and forward controls at the beginning and end of the history.
+- Added average elapsed time across finished games and completion rate across all game sessions.
+- Displayed ongoing games as "Ongoing" and kept the existing profile, story, gift, and theme behavior unchanged.
+
+**Testing:**
+
+- Checked PHP syntax for `profile.php`.
+- Checked JavaScript syntax for `js/profile.js`.
