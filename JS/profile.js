@@ -117,89 +117,47 @@ document.addEventListener("DOMContentLoaded", function () {
         "[data-story-chapter][data-puzzle-mode]"
     );
 
-    function openStoryGame(chapter, sessionId) {
+    function openStoryGame(chapter) {
+
         const parameters = new URLSearchParams({
-            storyChapter: String(chapter),
-            sessionId: String(sessionId)
+            storyChapter: String(chapter)
         });
 
-        window.location.assign(`game.php?${parameters.toString()}`);
+        window.location.assign(
+            `game.php?${parameters.toString()}`
+        );
     }
 
     storyButtons.forEach(button => {
-        button.addEventListener("click", async function () {
+
+        button.addEventListener("click", function () {
+
             if (button.disabled) {
                 return;
             }
 
-            const chapter = Number(button.dataset.storyChapter);
-            const puzzleMode = button.dataset.puzzleMode;
-            const existingSessionId = Number(button.dataset.sessionId);
-            const originalButtonText = button.textContent.trim();
+            const chapter = Number(
+                button.dataset.storyChapter
+            );
 
-            if (!Number.isInteger(chapter) || chapter < 1 || chapter > 3) {
+            if (
+                !Number.isInteger(chapter) ||
+                chapter < 1 ||
+                chapter > 3
+            ) {
+
                 if (storyStatus) {
+
                     storyStatus.textContent =
                         "This story chapter could not be opened.";
+
                     storyStatus.classList.add("is-error");
                 }
+
                 return;
             }
 
-            if (existingSessionId > 0) {
-                openStoryGame(chapter, existingSessionId);
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Preparing puzzle...";
-
-            if (storyStatus) {
-                storyStatus.textContent =
-                    `Preparing Chapter ${chapter}...`;
-                storyStatus.classList.remove("is-error");
-            }
-
-            try {
-                const game = await startGameRequest(
-                    puzzleMode,
-                    4,
-                    "adaptive"
-                );
-
-                if (
-                    !game ||
-                    !Number.isInteger(game.sessionId) ||
-                    game.sessionId < 1 ||
-                    game.puzzleMode !== puzzleMode ||
-                    game.boardSize !== 4 ||
-                    game.difficultyMode !== "adaptive" ||
-                    game.status !== "playing"
-                ) {
-                    throw new ApiError(
-                        "The server returned an invalid story puzzle.",
-                        "invalid_story_game_response"
-                    );
-                }
-
-                await sendApiRequest("link_story_session.php", {
-                    chapter,
-                    sessionId: game.sessionId
-                });
-
-                openStoryGame(chapter, game.sessionId);
-            } catch (error) {
-                console.error("Start story chapter error:", error);
-
-                button.disabled = false;
-                button.textContent = originalButtonText;
-
-                if (storyStatus) {
-                    storyStatus.textContent =
-                        error.message || "Unable to start this story puzzle.";
-                    storyStatus.classList.add("is-error");
-                }
-            }
+            openStoryGame(chapter);
         });
     });
 

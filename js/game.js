@@ -4,6 +4,10 @@ const gameState = {
     puzzleId: null,
     resetCount: 0,
 
+    isStoryMode: false,
+    storyChapter: null,
+    storySessionId: null,
+
     boardSize: 4,
     board: [],
     initialBoard: [],
@@ -59,6 +63,57 @@ const difficultyLevels = {
     }
 };
 
+const storyChapters = {
+    1: {
+        title: "The Missing Presents",
+        puzzleMode: "village"
+    },
+
+    2: {
+        title: "Trouble at the Workshop",
+        puzzleMode: "workshop"
+    },
+
+    3: {
+        title: "The Enchanted Forest",
+        puzzleMode: "forest"
+    }
+};
+
+function initializeStoryMode() {
+    const parameters = new URLSearchParams(
+        window.location.search
+    );
+
+    const chapter = Number(
+        parameters.get("storyChapter")
+    );
+
+    const sessionId = Number(
+        parameters.get("sessionId")
+    );
+
+    if (
+        !Number.isInteger(chapter) ||
+        !Object.prototype.hasOwnProperty.call(
+            storyChapters,
+            chapter
+        )
+    ) {
+        return;
+    }
+
+    gameState.isStoryMode = true;
+    gameState.storyChapter = chapter;
+
+    if (
+        Number.isSafeInteger(sessionId) &&
+        sessionId > 0
+    ) {
+        gameState.storySessionId = sessionId;
+    }
+}
+
 function initializeGame() {
     if (
         gameState.status === "playing" ||
@@ -77,8 +132,23 @@ function initializeGame() {
         document.getElementById("board-size").value
     );
 
-    gameState.puzzleMode =
-        document.getElementById("puzzle-mode").value;
+    const puzzleModeSelect =
+        document.getElementById("puzzle-mode");
+
+    if (gameState.isStoryMode) {
+
+        const chapter =
+            storyChapters[gameState.storyChapter];
+
+        gameState.puzzleMode = chapter.puzzleMode;
+
+        puzzleModeSelect.value = chapter.puzzleMode;
+
+    } else {
+
+        gameState.puzzleMode = puzzleModeSelect.value;
+
+    }
 
     gameState.difficultyMode =
         document.getElementById("difficulty-mode").value;
@@ -129,7 +199,11 @@ function initializeGame() {
     resetTimer();
 
     document.getElementById("game-status").textContent =
-        "Study the puzzle before shuffling.";
+        gameState.isStoryMode
+            ? `Chapter ${gameState.storyChapter}: ${
+                storyChapters[gameState.storyChapter].title
+            }. Choose your settings before starting.`
+            : "Study the puzzle before shuffling.";
 
     updateGameControls();
 }
@@ -247,6 +321,14 @@ async function shuffleAndPlay() {
 
     if (!isAuthenticatedPlayer()) {
 
+        if (gameState.isStoryMode) {
+
+            document.getElementById("game-status").textContent =
+                "Please log in to play Story Mode.";
+
+            return;
+        }
+
         startLocalPuzzle();
 
         return;
@@ -279,7 +361,10 @@ async function shuffleAndPlay() {
             gameState.puzzleMode,
             gameState.boardSize,
             difficultyMode,
-            gameState.difficulty
+            gameState.difficulty,
+            gameState.isStoryMode
+                ? gameState.storyChapter
+                : null
         );
 
         applyServerPuzzle(result);
@@ -325,10 +410,31 @@ function applyServerPuzzle(result) {
         );
     }
 
+    // Verify that the server created the requested game mode
+    if (
+        result.isStoryMode !== gameState.isStoryMode ||
+        result.storyChapter !== (
+            gameState.isStoryMode
+                ? gameState.storyChapter
+                : null
+        )
+    ) {
+
+        throw new ApiError(
+            "The server returned an incorrect story session.",
+            "invalid_story_response"
+        );
+    }
+
     gameState.connectionMode = "server";
 
     gameState.sessionId = result.sessionId;
     gameState.puzzleId = result.puzzleId;
+
+    gameState.storySessionId =
+        gameState.isStoryMode
+            ? result.sessionId
+            : null;
 
     gameState.boardSize = result.boardSize;
     gameState.puzzleMode = result.puzzleMode;
@@ -385,7 +491,11 @@ function applyServerPuzzle(result) {
     playBackgroundMusic("calm");
 
     document.getElementById("game-status").textContent =
-        "Connected puzzle started! Restore the Christmas picture.";
+        gameState.isStoryMode
+            ? `Chapter ${gameState.storyChapter}: ${
+                storyChapters[gameState.storyChapter].title
+            }. Restore the Christmas picture!`
+            : "Connected puzzle started! Restore the Christmas picture.";
 
     updateGameControls();
 }
@@ -1202,9 +1312,20 @@ document.getElementById("difficulty-mode").addEventListener(
 document.getElementById("shuffle-button").addEventListener(
     "click",
     function () {
+
         if (gameState.status === "completed") {
+
+            if (gameState.completionResult?.story) {
+
+                window.location.href = "profile.php";
+
+                return;
+            }
+
             initializeGame();
+
         } else {
+
             shuffleAndPlay();
         }
     }
@@ -1230,4 +1351,5 @@ document.getElementById("hint-button").addEventListener(
         requestMagicHint
 );
 
+initializeStoryMode();
 initializeGame();
