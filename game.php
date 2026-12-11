@@ -39,7 +39,7 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <title>Santa's Workshop | Play</title>
 
     <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/game.css?v=<?= filemtime(__DIR__ . '/css/game.css') ?>">
     <link rel="stylesheet" href="css/animations.css">
 
     <script src="JS/puzzle.js" defer></script>
@@ -143,7 +143,34 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
                 </div>
             </div>
 
-            <div id="puzzle-board"></div>
+            <div class="puzzle-board-wrapper">
+
+                <div id="puzzle-board"></div>
+
+                <div id="picture-preview-overlay" hidden>
+
+                    <img id="picture-preview-image"
+                        alt="Completed puzzle picture">
+
+                    <div class="picture-preview-info">
+
+                        <strong>Picture Preview</strong>
+
+                        <p>
+                            Returning to puzzle in
+                            <span id="preview-countdown">5</span>
+                            seconds
+                        </p>
+
+                        <div class="preview-progress-track">
+                            <div id="preview-progress-bar"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
 
             <p id="game-status" role="status">
                 Select your settings and study the puzzle before shuffling.
@@ -153,10 +180,116 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
         <section class="game-assistance">
             <h2>Holiday Magic</h2>
 
-            <p>Magic Stars: <span id="magic-points">0</span></p>
+            <div class="magic-balance">
+                <span class="magic-balance-label">
+                    Your Magic Stars
+                </span>
 
-            <button id="hint-button" disabled>Hint</button>
-            <button id="preview-button" disabled>Preview Image</button>
+                <div class="magic-balance-value">
+                    <span class="magic-star-icon" aria-hidden="true">⭐</span>
+
+                    <strong id="magic-points" aria-live="polite">0</strong>
+                </div>
+
+                <p>Earn 2 stars per completed puzzle.</p>
+            </div>
+
+            <div class="magic-power-up">
+
+                <button id="hint-button"
+                        class="magic-button"
+                        type="button"
+                        aria-describedby="hint-description hint-remaining"
+                        disabled>
+
+                    <svg class="magic-button-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M9 18h6"/>
+                        <path d="M10 22h4"/>
+                        <path d="M12 2a7 7 0 0 0-4 13c1 .8 1 1.5 1 2h6c0-.5 0-1.2 1-2a7 7 0 0 0-4-13z"/>
+
+                    </svg>
+
+                    <span class="magic-button-content">
+                        <strong>Magic Hint</strong>
+                        <span class="magic-cost">⭐ 2 Stars</span>
+                    </span>
+
+                </button>
+
+                <p id="hint-description" class="magic-description">
+                    Highlight the recommended tile for 5 seconds.
+                </p>
+
+                <div class="magic-allowance">
+                    <span>Hints remaining</span>
+                    <strong id="hint-remaining">0 / 0</strong>
+                </div>
+
+                <div id="hint-allowance-bar"
+                    class="magic-allowance-bar"
+                    aria-hidden="true">
+                </div>
+
+            </div>
+
+            <div class="magic-power-up">
+
+                <button id="preview-button"
+                        class="magic-button"
+                        type="button"
+                        aria-describedby="preview-description preview-remaining"
+                        disabled>
+
+                    <svg class="magic-button-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="m21 15-5-5L5 21"/>
+
+                    </svg>
+
+                    <span class="magic-button-content">
+                        <strong>Picture Preview</strong>
+                        <span class="magic-cost">⭐ 1 Star</span>
+                    </span>
+
+                </button>
+
+                <p id="preview-description" class="magic-description">
+                    View the completed picture for 5 seconds.
+                </p>
+
+                <div class="magic-allowance">
+                    <span>Previews remaining</span>
+                    <strong id="preview-remaining">0 / 0</strong>
+                </div>
+
+                <div id="preview-allowance-bar"
+                    class="magic-allowance-bar"
+                    aria-hidden="true">
+                </div>
+
+            </div>
+
+            <p id="magic-status" role="status">
+                Start a puzzle to use your Christmas magic.
+            </p>
+
         </section>
 
     </main>

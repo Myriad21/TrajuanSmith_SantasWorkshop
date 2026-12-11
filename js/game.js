@@ -31,6 +31,7 @@ const gameState = {
 
     isAnimating: false,
     isRequestPending: false,
+    isPreviewActive: false,
 
     status: "ready"
 };
@@ -156,7 +157,10 @@ async function handleTileClick(tileIndex) {
         return;
     }
 
-    if (gameState.isRequestPending) {
+    if (
+        gameState.isRequestPending ||
+        gameState.isPreviewActive
+    ) {
         return;
     }
 
@@ -192,6 +196,8 @@ async function handleTileClick(tileIndex) {
 
     gameState.isAnimating = true;
 
+    updateGameControls();
+
     renderBoard(gameState.board, gameState.boardSize);
 
     updateMoveCounter(gameState.moves);
@@ -216,6 +222,8 @@ async function handleTileClick(tileIndex) {
         }
     } finally {
         gameState.isAnimating = false;
+
+        updateGameControls();
     }
 
     if (isBoardSolved(
@@ -880,6 +888,250 @@ function completeLocalGame() {
     playVictorySound();
 }
 
+function canUseMagicAssistance(powerUp) {
+
+    if (
+        !isAuthenticatedPlayer() ||
+        gameState.connectionMode !== "server" ||
+        gameState.status !== "playing" ||
+        gameState.isAnimating ||
+        gameState.isRequestPending ||
+        gameState.isPreviewActive
+    ) {
+        return false;
+    }
+
+    if (powerUp === "preview") {
+
+        return (
+            gameState.magicStars >= 1 &&
+            gameState.previewsUsed < gameState.previewLimit
+        );
+    }
+
+    if (powerUp === "hint") {
+
+        return (
+            gameState.magicStars >= 2 &&
+            gameState.hintsUsed < gameState.hintLimit &&
+            magicHintTimeout === null
+        );
+    }
+
+    return false;
+}
+
+function validateAssistanceResponse(result, powerUp) {
+
+    const isPreview = powerUp === "preview";
+
+    const expectedCost = isPreview ? 1 : 2;
+
+    const currentUsed = isPreview
+        ? gameState.previewsUsed
+        : gameState.hintsUsed;
+
+    const expectedLimit = isPreview
+        ? gameState.previewLimit
+        : gameState.hintLimit;
+
+    if (
+        !result ||
+        result.success !== true ||
+        result.sessionId !== gameState.sessionId ||
+        result.resetCount !== gameState.resetCount ||
+        result.powerUp !== powerUp ||
+        result.starsSpent !== expectedCost ||
+        !Number.isInteger(result.magicStars) ||
+        result.magicStars < 0 ||
+        result.duration !== 5 ||
+        result.used !== currentUsed + 1 ||
+        result.limit !== expectedLimit ||
+        result.used > result.limit ||
+        result.remaining !== result.limit - result.used ||
+        result.assistanceUsed !== true ||
+        !Number.isInteger(result.transactionId) ||
+        result.transactionId < 1
+    ) {
+
+        throw new ApiError(
+            "The server returned an invalid assistance response.",
+            "invalid_assistance_response"
+        );
+    }
+}
+
+async function requestPicturePreview() {
+
+    if (!canUseMagicAssistance("preview")) {
+        return;
+    }
+
+    gameState.isRequestPending = true;
+
+    updateGameControls();
+
+    const magicStatus =
+        document.getElementById("magic-status");
+
+    magicStatus.textContent =
+        "Activating Picture Preview...";
+
+    let feedback = "";
+
+    try {
+
+        const requestId =
+            `assist_${crypto.randomUUID()}`;
+
+        const result = await previewRequest(
+            gameState.sessionId,
+            gameState.resetCount,
+            requestId
+        );
+
+        validateAssistanceResponse(
+            result,
+            "preview"
+        );
+
+        gameState.magicStars = result.magicStars;
+
+        gameState.previewsUsed = result.used;
+
+        gameState.assistanceUsed =
+            result.assistanceUsed;
+
+        showPicturePreview(result.duration);
+
+        feedback =
+            "Picture Preview activated! 1 Magic Star spent.";
+
+    } catch (error) {
+
+        console.error("Picture Preview error:", error);
+
+        handleSessionOperationError(error);
+
+        feedback = gameState.status === "connection_error"
+            ? "Purchase could not be verified. Reload before continuing."
+            : error.message || "Unable to activate Picture Preview.";
+
+    } finally {
+
+        gameState.isRequestPending = false;
+
+        updateGameControls();
+
+        magicStatus.textContent = feedback;
+    }
+}
+
+function validateMagicHint(hint) {
+
+    if (
+        !hint ||
+        !Number.isInteger(hint.tileIndex) ||
+        hint.tileIndex < 0 ||
+        hint.tileIndex >= gameState.board.length ||
+        !Number.isInteger(hint.tileValue) ||
+        hint.tileValue <= 0 ||
+        hint.emptyIndex !== gameState.emptyIndex ||
+        gameState.board[hint.tileIndex] !== hint.tileValue ||
+        !isLegalMove(
+            hint.tileIndex,
+            gameState.emptyIndex,
+            gameState.boardSize
+        )
+    ) {
+
+        throw new ApiError(
+            "The server returned an invalid recommended move.",
+            "invalid_assistance_response"
+        );
+    }
+}
+
+async function requestMagicHint() {
+
+    if (!canUseMagicAssistance("hint")) {
+        return;
+    }
+
+    gameState.isRequestPending = true;
+
+    updateGameControls();
+
+    const magicStatus =
+        document.getElementById("magic-status");
+
+    magicStatus.textContent =
+        "Finding your next move...";
+
+    let feedback = "";
+
+    try {
+
+        const requestId =
+            `assist_${crypto.randomUUID()}`;
+
+        const result = await hintRequest(
+            gameState.sessionId,
+            gameState.resetCount,
+            requestId,
+            [...gameState.moveHistory]
+        );
+
+        validateAssistanceResponse(
+            result,
+            "hint"
+        );
+
+        validateMagicHint(result.hint);
+
+        gameState.magicStars = result.magicStars;
+
+        gameState.hintsUsed = result.used;
+
+        gameState.assistanceUsed =
+            result.assistanceUsed;
+
+        const hintDisplayed = showMagicHint(
+            result.hint,
+            result.duration
+        );
+
+        if (!hintDisplayed) {
+
+            throw new ApiError(
+                "The recommended tile could not be displayed.",
+                "invalid_assistance_response"
+            );
+        }
+
+        feedback =
+            "Magic Hint activated! 2 Magic Stars spent.";
+
+    } catch (error) {
+
+        console.error("Magic Hint error:", error);
+
+        handleSessionOperationError(error);
+
+        feedback = gameState.status === "connection_error"
+            ? "Purchase could not be verified. Reload before continuing."
+            : error.message || "Unable to activate Magic Hint.";
+
+    } finally {
+
+        gameState.isRequestPending = false;
+
+        updateGameControls();
+
+        magicStatus.textContent = feedback;
+    }
+}
+
 function handleSessionOperationError(error) {
 
     const uncertainErrors = [
@@ -887,11 +1139,17 @@ function handleSessionOperationError(error) {
         "network_error",
         "invalid_server_response",
         "invalid_reset_response",
-        "invalid_abandon_response"
+        "invalid_abandon_response",
+        "invalid_assistance_response",
+        "stale_game_attempt",
+        "session_not_active",
+        "insufficient_magic_stars",
+        "assistance_limit_reached"
     ];
 
     if (
         uncertainErrors.includes(error.code) ||
+        [401, 403, 404].includes(error.status) ||
         error.status >= 500
     ) {
 
@@ -960,6 +1218,16 @@ document.getElementById("reset-button").addEventListener(
 document.getElementById("abandon-button").addEventListener(
     "click",
     abandonPuzzle
+);
+
+document.getElementById("preview-button").addEventListener(
+        "click",
+        requestPicturePreview
+);
+
+document.getElementById("hint-button").addEventListener(
+        "click",
+        requestMagicHint
 );
 
 initializeGame();

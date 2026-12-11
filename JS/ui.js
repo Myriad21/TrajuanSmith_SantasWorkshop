@@ -2,6 +2,9 @@ let victoryDismissAllowed = false;
 
 let victoryDismissTimeout = null;
 
+let magicHintTimeout = null;
+let picturePreviewInterval = null;
+
 const puzzleImages = {
     village: "assets/images/puzzles/village.png",
     workshop: "assets/images/puzzles/workshop.png",
@@ -29,6 +32,9 @@ function applyTileImage(tileElement, tile, size) {
 }
 
 function renderBoard(board, size) {
+
+    clearMagicHint();
+
     const puzzleBoard = document.getElementById("puzzle-board");
 
     puzzleBoard.innerHTML = "";
@@ -122,12 +128,17 @@ function updateGameControls() {
     document.getElementById("abandon-button").disabled =
         !isPlaying;
 
-    document.getElementById("hint-button").disabled = true;
+    document.getElementById("hint-button").disabled =
+        !canUseMagicAssistance("hint");
 
-    document.getElementById("preview-button").disabled = true;
+    document.getElementById("preview-button").disabled =
+        !canUseMagicAssistance("preview");
+
+    updateMagicAssistanceDisplay();
 
     if (
         gameState.isRequestPending ||
+        gameState.isPreviewActive ||
         gameState.status === "awaiting_completion" ||
         gameState.status === "connection_error"
     ) {
@@ -256,6 +267,85 @@ function updateMagicStarDisplay() {
         gameState.magicStars;
 }
 
+function renderMagicAllowance(barId, limit, used) {
+
+    const bar = document.getElementById(barId);
+
+    bar.replaceChildren();
+
+    const remaining = Math.max(0, limit - used);
+
+    for (let i = 0; i < limit; i++) {
+
+        const segment = document.createElement("span");
+
+        segment.classList.add("magic-allowance-segment");
+
+        if (i < remaining) {
+
+            segment.classList.add("available");
+        }
+
+        bar.appendChild(segment);
+    }
+}
+
+function updateMagicAssistanceDisplay() {
+
+    updateMagicStarDisplay();
+
+    const hintsRemaining = Math.max(
+        0,
+        gameState.hintLimit - gameState.hintsUsed
+    );
+
+    const previewsRemaining = Math.max(
+        0,
+        gameState.previewLimit - gameState.previewsUsed
+    );
+
+    document.getElementById("hint-remaining").textContent =
+        `${hintsRemaining} / ${gameState.hintLimit}`;
+
+    document.getElementById("preview-remaining").textContent =
+        `${previewsRemaining} / ${gameState.previewLimit}`;
+
+    renderMagicAllowance(
+        "hint-allowance-bar",
+        gameState.hintLimit,
+        gameState.hintsUsed
+    );
+
+    renderMagicAllowance(
+        "preview-allowance-bar",
+        gameState.previewLimit,
+        gameState.previewsUsed
+    );
+
+    const magicStatus = document.getElementById("magic-status");
+
+    if (!isAuthenticatedPlayer()) {
+
+        magicStatus.textContent =
+            "Log in to earn and spend Magic Stars.";
+
+    } else if (gameState.status !== "playing") {
+
+        magicStatus.textContent =
+            "Start a puzzle to use your Christmas magic.";
+
+    } else if (gameState.connectionMode !== "server") {
+
+        magicStatus.textContent =
+            "Holiday Magic is unavailable in visit-only mode.";
+
+    } else {
+
+        magicStatus.textContent =
+            "Use your Christmas magic wisely!";
+    }
+}
+
 function showCompletionRewards(result) {
 
     const rewards =
@@ -364,6 +454,170 @@ function showCompletionRewards(result) {
         streak.textContent =
             "Performance streak: 0/3";
     }
+}
+
+function hidePicturePreview() {
+
+    if (picturePreviewInterval !== null) {
+
+        clearInterval(picturePreviewInterval);
+
+        picturePreviewInterval = null;
+    }
+
+    document.getElementById(
+        "picture-preview-overlay"
+    ).hidden = true;
+
+    document.getElementById(
+        "puzzle-board"
+    ).inert = false;
+
+    gameState.isPreviewActive = false;
+
+    updateGameControls();
+
+    document.getElementById("game-status").textContent =
+        "Picture Preview ended. Continue solving your puzzle!";
+}
+
+function showPicturePreview(duration = 5) {
+
+    if (
+        gameState.status !== "playing" ||
+        gameState.isPreviewActive ||
+        gameState.isAnimating
+    ) {
+        return;
+    }
+
+    clearMagicHint();
+
+    const overlay = document.getElementById(
+        "picture-preview-overlay"
+    );
+
+    const image = document.getElementById(
+        "picture-preview-image"
+    );
+
+    const countdown = document.getElementById(
+        "preview-countdown"
+    );
+
+    const progressBar = document.getElementById(
+        "preview-progress-bar"
+    );
+
+    image.src = puzzleImages[gameState.puzzleMode];
+
+    gameState.isPreviewActive = true;
+
+    document.getElementById(
+        "puzzle-board"
+    ).inert = true;
+
+    overlay.hidden = false;
+
+    countdown.textContent = duration;
+
+    progressBar.style.width = "100%";
+
+    updateGameControls();
+
+    document.getElementById("game-status").textContent =
+        "Picture Preview active. Study the completed picture!";
+
+    const durationMs = duration * 1000;
+
+    const startedAt = performance.now();
+
+    picturePreviewInterval = setInterval(function () {
+
+        const elapsed = performance.now() - startedAt;
+
+        const remaining = Math.max(
+            0,
+            durationMs - elapsed
+        );
+
+        countdown.textContent =
+            Math.ceil(remaining / 1000);
+
+        progressBar.style.width =
+            `${(remaining / durationMs) * 100}%`;
+
+        if (remaining === 0) {
+
+            hidePicturePreview();
+        }
+
+    }, 50);
+}
+
+function clearMagicHint() {
+
+    if (magicHintTimeout !== null) {
+
+        clearTimeout(magicHintTimeout);
+
+        magicHintTimeout = null;
+    }
+
+    document.querySelectorAll(".magic-hint-tile")
+        .forEach(tile => {
+
+            tile.classList.remove("magic-hint-tile");
+
+            tile.setAttribute(
+                "aria-label",
+                `Tile ${tile.dataset.value}, movable`
+            );
+        });
+}
+
+function showMagicHint(hint, duration = 5) {
+
+    clearMagicHint();
+
+    const tile = document.querySelector(
+        `#puzzle-board [data-index="${hint.tileIndex}"]`
+    );
+
+    if (
+        !tile ||
+        Number(tile.dataset.value) !== hint.tileValue ||
+        !isLegalMove(
+            hint.tileIndex,
+            gameState.emptyIndex,
+            gameState.boardSize
+        )
+    ) {
+        return false;
+    }
+
+    tile.classList.add("magic-hint-tile");
+
+    tile.setAttribute(
+        "aria-label",
+        `Tile ${hint.tileValue}, recommended move`
+    );
+
+    document.getElementById("game-status").textContent =
+        `Magic Hint: Slide tile ${hint.tileValue} into the empty space.`;
+
+    magicHintTimeout = setTimeout(function () {
+
+        clearMagicHint();
+
+        updateGameControls();
+
+        document.getElementById("game-status").textContent =
+            "Magic Hint expired. Continue solving your puzzle!";
+
+    }, duration * 1000);
+
+    return true;
 }
 
 document.getElementById("victory-modal")
