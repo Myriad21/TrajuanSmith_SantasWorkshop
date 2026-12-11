@@ -1,4 +1,68 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const performanceRows = Array.from(
+        document.querySelectorAll(".performance-row")
+    );
+    const previousButton = document.getElementById("performance-prev");
+    const nextButton = document.getElementById("performance-next");
+    const pageStatus = document.getElementById("performance-page-status");
+    const rowsPerPage = 10;
+    let currentPage = 0;
+
+    function renderPerformancePage() {
+        if (performanceRows.length === 0) {
+            if (pageStatus) {
+                pageStatus.textContent = "No games";
+            }
+            return;
+        }
+
+        const pageCount = Math.ceil(performanceRows.length / rowsPerPage);
+        currentPage = Math.min(currentPage, pageCount - 1);
+        const startIndex = currentPage * rowsPerPage;
+        const endIndex = startIndex + rowsPerPage;
+
+        performanceRows.forEach((row, index) => {
+            row.hidden = index < startIndex || index >= endIndex;
+        });
+
+        if (pageStatus) {
+            pageStatus.textContent =
+                `Page ${currentPage + 1} of ${pageCount}`;
+        }
+
+        if (previousButton) {
+            previousButton.disabled = currentPage === 0;
+        }
+
+        if (nextButton) {
+            nextButton.disabled = currentPage >= pageCount - 1;
+        }
+    }
+
+    if (previousButton) {
+        previousButton.addEventListener("click", function () {
+            if (currentPage > 0) {
+                currentPage--;
+                renderPerformancePage();
+            }
+        });
+    }
+
+    if (nextButton) {
+        nextButton.addEventListener("click", function () {
+            const pageCount = Math.ceil(
+                performanceRows.length / rowsPerPage
+            );
+
+            if (currentPage < pageCount - 1) {
+                currentPage++;
+                renderPerformancePage();
+            }
+        });
+    }
+
+    renderPerformancePage();
+
     const form =
         document.getElementById("display-name-form");
 

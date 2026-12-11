@@ -278,3 +278,33 @@ Database records confirmed that completed chapters remained associated with thei
 **Outcome:**
 
 Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.
+
+## December 11, 2026 — Profile Performance Summary
+
+**Developer:** Hien Dao
+
+- Added a player game-history section to the profile page using the authenticated player's `sw_game_sessions` records joined with puzzle configuration data.
+- Added status, elapsed-time, puzzle-mode, board-size, and difficulty columns with sessions sorted newest-first by start time.
+- Added ten-row client-side pagination with clearly disabled backward and forward controls at the beginning and end of the history.
+- Added average elapsed time across finished games and completion rate across all game sessions.
+- Displayed ongoing games as "Ongoing" and kept the existing profile, story, gift, and theme behavior unchanged.
+
+**Testing:**
+
+- Checked PHP syntax for `profile.php`.
+- Checked JavaScript syntax for `js/profile.js`.
+
+## December 11, 2026 — Public Leaderboard
+
+**Developer:** Hien Dao
+
+- Added a public `leaderboard.php` page titled "Nice List" with the fireplace background.
+- Added a reusable leaderboard repository that calculates average elapsed time from completed sessions and ranks players fastest first.
+- Added board-size and difficulty filters with a public `api/leaderboard.php` JSON endpoint.
+- Displayed gold, silver, and bronze medals for the top three players and included completed-game and average-move columns.
+- Preserved the existing header, account menu, profile, and game-page behavior.
+
+**Testing:**
+
+- Checked PHP syntax for `leaderboard.php`, `api/leaderboard.php`, and `includes/leaderboard_repository.php`.
+- Checked JavaScript syntax for `js/leaderboard.js`.
