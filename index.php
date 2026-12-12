@@ -31,7 +31,7 @@ require_once __DIR__ . '/includes/auth_validation.php';
 
             <ul class="nav-links">
                 <li>
-                    <a href="index.php" aria-current="page">Home</a>
+                    <a href="game.php">Game</a>
                 </li>
                 <li><a href="leaderboard.php">Leaderboard</a></li>
             </ul>

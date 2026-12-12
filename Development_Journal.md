@@ -279,6 +279,21 @@ Database records confirmed that completed chapters remained associated with thei
 
 Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.
 
+## December 11, 2026 — Standard Header and Footer Navigation
+
+**Developer:** Hien Dao
+
+- Replaced the Home navigation link with a Game link on the index, login, register, and profile headers.
+- Replaced the separate game header with the standard site header.
+- Added the standard site footer to `game.php`.
+- Added the Game link's `aria-current="page"` state on `game.php` while preserving the account profile dropdown for authenticated and guest users.
+- Added the shared authentication script to `game.php` so the standard profile menu retains its keyboard and click behavior.
+
+**Testing:**
+
+- Checked PHP syntax for all modified page files.
+- Verified that each affected header uses the Game destination and that `game.php` is the only Game navigation item marked as the current page.
+
 ## December 11, 2026 — Leaderboard Fastest Completion Ranking
 
 **Developer:** Hien Dao

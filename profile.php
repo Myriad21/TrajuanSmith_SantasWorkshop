@@ -291,7 +291,7 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
             </a>
 
             <ul class="nav-links">
-                <li><a href="index.php">Home</a></li>
+                <li><a href="game.php">Game</a></li>
                 <li><a href="leaderboard.php">Leaderboard</a></li>
             </ul>
 

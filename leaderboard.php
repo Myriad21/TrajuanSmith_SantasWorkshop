@@ -50,7 +50,7 @@ function formatLeaderboardTime(int $totalSeconds): string
             <a href="index.php" class="site-logo">Santa's Workshop</a>
 
             <ul class="nav-links">
-                <li><a href="index.php">Home</a></li>
+                <li><a href="game.php">Game</a></li>
                 <li><a href="leaderboard.php" aria-current="page">Leaderboard</a></li>
             </ul>
 
