@@ -144,9 +144,9 @@ function formatLeaderboardTime(int $totalSeconds): string
                         <tr>
                             <th scope="col">Rank</th>
                             <th scope="col">Player</th>
-                            <th scope="col">Average time</th>
-                            <th scope="col">Completed games</th>
-                            <th scope="col">Average moves</th>
+                            <th scope="col">Fastest time</th>
+                            <th scope="col">Fewest moves</th>
+                            <th scope="col">Games played</th>
                         </tr>
                     </thead>
                     <tbody id="leaderboard-table-body">
@@ -173,9 +173,9 @@ function formatLeaderboardTime(int $totalSeconds): string
                                         <?php endif; ?>
                                     </td>
                                     <td><?= htmlspecialchars($row['displayName'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= formatLeaderboardTime($row['averageElapsedTime']) ?></td>
-                                    <td><?= $row['completedGames'] ?></td>
-                                    <td><?= $row['averageMoves'] ?></td>
+                                    <td><?= formatLeaderboardTime($row['fastestElapsedTime']) ?></td>
+                                    <td><?= $row['fastestMoves'] ?></td>
+                                    <td><?= $row['gamesPlayed'] ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

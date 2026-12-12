@@ -279,6 +279,21 @@ Database records confirmed that completed chapters remained associated with thei
 
 Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.
 
+## December 11, 2026 — Leaderboard Fastest Completion Ranking
+
+**Developer:** Hien Dao
+
+- Changed the public leaderboard ranking to use each player's fastest completed puzzle time.
+- Used the fewest moves in a tied fastest-time completion as the tiebreaker.
+- Added separate fastest-time and fewest-moves columns.
+- Added a filtered games-played count for the selected board size and difficulty.
+- Ensured each account appears only once by ranking one best completion per player.
+
+**Testing:**
+
+- Checked PHP syntax for the leaderboard page, API, and repository.
+- Checked JavaScript syntax for the leaderboard filter behavior.
+
 ## December 11, 2026 — Gift Achievement Backend
 
 **Developer:** Hien Dao

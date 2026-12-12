@@ -22,21 +22,39 @@ function getLeaderboardRows(
     }
 
     $statement = $database->prepare(
-        "SELECT
-            pp.display_name,
-            AVG(gs.elapsed_time) AS average_elapsed_time,
-            AVG(gs.moves) AS average_moves,
-            COUNT(gs.session_id) AS completed_games
-         FROM sw_game_sessions gs
-         INNER JOIN sw_puzzle_configurations pc
-            ON pc.puzzle_id = gs.puzzle_id
-         INNER JOIN sw_player_profiles pp
-            ON pp.user_id = gs.user_id
-         WHERE " . implode(" AND ", $whereClauses) . "
-         GROUP BY pp.user_id, pp.display_name
-         ORDER BY average_elapsed_time ASC,
-            average_moves ASC,
-            pp.display_name ASC"
+        "WITH filtered_sessions AS (
+            SELECT
+                gs.session_id,
+                gs.user_id,
+                gs.elapsed_time,
+                gs.moves,
+                pp.display_name,
+                ROW_NUMBER() OVER (
+                    PARTITION BY gs.user_id
+                    ORDER BY gs.elapsed_time ASC,
+                        gs.moves ASC,
+                        gs.session_id ASC
+                ) AS player_rank,
+                COUNT(*) OVER (
+                    PARTITION BY gs.user_id
+                ) AS games_played
+            FROM sw_game_sessions gs
+            INNER JOIN sw_puzzle_configurations pc
+                ON pc.puzzle_id = gs.puzzle_id
+            INNER JOIN sw_player_profiles pp
+                ON pp.user_id = gs.user_id
+            WHERE " . implode(" AND ", $whereClauses) . "
+        )
+        SELECT
+            display_name,
+            elapsed_time AS fastest_elapsed_time,
+            moves AS fastest_moves,
+            games_played
+        FROM filtered_sessions
+        WHERE player_rank = 1
+        ORDER BY fastest_elapsed_time ASC,
+            fastest_moves ASC,
+            display_name ASC"
     );
     $statement->execute($parameters);
 
@@ -44,11 +62,10 @@ function getLeaderboardRows(
     foreach ($statement->fetchAll() as $row) {
         $rows[] = [
             "displayName" => (string) $row["display_name"],
-            "averageElapsedTime" =>
-                (int) round((float) $row["average_elapsed_time"]),
-            "averageMoves" =>
-                (int) round((float) $row["average_moves"]),
-            "completedGames" => (int) $row["completed_games"]
+            "fastestElapsedTime" =>
+                (int) $row["fastest_elapsed_time"],
+            "fastestMoves" => (int) $row["fastest_moves"],
+            "gamesPlayed" => (int) $row["games_played"]
         ];
     }
 

@@ -89,9 +89,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     <tr class="${rank <= 3 ? "leaderboard-top-three" : ""}">
                         <td><span class="leaderboard-rank">${rank}</span>${getMedal(rank)}</td>
                         <td>${escapeHtml(row.displayName)}</td>
-                        <td>${formatElapsedTime(row.averageElapsedTime)}</td>
-                        <td>${row.completedGames}</td>
-                        <td>${row.averageMoves}</td>
+                        <td>${formatElapsedTime(row.fastestElapsedTime)}</td>
+                        <td>${row.fastestMoves}</td>
+                        <td>${row.gamesPlayed}</td>
                     </tr>
                 `;
             }).join("");
