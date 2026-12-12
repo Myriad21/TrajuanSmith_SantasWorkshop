@@ -16,6 +16,26 @@ class ApiError extends Error {
     }
 }
 
+function isConnectionFailure(error) {
+
+    if (!(error instanceof ApiError)) {
+
+        return false;
+    }
+
+    const connectionErrorCodes = [
+        "network_error",
+        "request_timeout",
+        "database_unavailable",
+        "service_unavailable"
+    ];
+
+    return (
+        connectionErrorCodes.includes(error.code) ||
+        [502, 503, 504].includes(error.status)
+    );
+}
+
 function getCsrfToken() {
 
     const tokenElement = document.querySelector(

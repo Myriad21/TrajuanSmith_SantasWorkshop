@@ -279,6 +279,36 @@ Database records confirmed that completed chapters remained associated with thei
 
 Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.
 
+### — Database Connection Failure Handling and Recovery
+
+**Developer:** Trajuan Smith
+
+**Objective:** Ensure that regular puzzle gameplay remains available when the database connection fails while protecting persistent player data.
+
+**Implementation:**
+- Implemented connection failure classification for network errors, request timeouts, and database availability errors.
+- Added automatic visit-only gameplay when server-connected puzzle creation fails.
+- Designed a persistent warning informing players that progress, rewards, and scores will not be saved.
+- Prevented visit-only gameplay from affecting Magic Stars, adaptive difficulty, leaderboards, and account progression.
+- Restricted Story Mode and Holiday Magic assistance when a database connection is unavailable.
+- Verified that interrupted completion requests display an unconfirmed save warning.
+- Implemented connection recovery through subsequent puzzle requests.
+- Added a dedicated PHP database connection exception and standardized HTTP 503 response.
+
+**Testing:**
+
+Successfully tested simulated frontend connection failures, actual PDO connection failures, visit-only gameplay, persistent data protection, interrupted completion requests, and restoration of server-connected gameplay.
+
+**Bug encountered:**
+
+Regular puzzle completion returned HTTP 500 because the deployed MariaDB database was missing the `sw_gift_achievements` table. The missing table caused the completion transaction to fail.
+
+**Resolution:**
+
+Synchronized the deployed database schema by creating the missing table. Retested regular puzzle completion and confirmed that rewards and the Candy gift achievement were successfully persisted.
+
+**Status:** Completed.
+
 ## December 11, 2026 — Standard Header and Footer Navigation
 
 **Developer:** Hien Dao

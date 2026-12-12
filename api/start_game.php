@@ -440,6 +440,18 @@ try {
         ]
     ]);
 
+} catch (DatabaseUnavailableException $error) {
+
+    error_log(
+        "Database unavailable: " . $error->getMessage()
+    );
+
+    sendJsonResponse(503, [
+        "success" => false,
+        "error" => "database_unavailable",
+        "message" => "Database connection is temporarily unavailable."
+    ]);
+
 } catch (Throwable $error) {
 
     if ($pdo !== null && $pdo->inTransaction()) {

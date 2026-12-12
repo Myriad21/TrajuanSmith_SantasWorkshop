@@ -184,6 +184,7 @@ function initializeGame() {
     gameState.elapsedTime = 0;
 
     gameState.status = "ready";
+    setConnectionWarning(false);
 
     renderBoard(
         gameState.board,
@@ -308,6 +309,17 @@ async function handleTileClick(tileIndex) {
     }
 }
 
+function setConnectionWarning(visible) {
+
+    const warning = document.getElementById(
+        "connection-warning"
+    );
+
+    if (warning) {
+        warning.hidden = !visible;
+    }
+}
+
 async function shuffleAndPlay() {
 
     if (
@@ -373,6 +385,26 @@ async function shuffleAndPlay() {
 
         console.error("Start game error:", error);
 
+        if (isConnectionFailure(error)) {
+
+            if (gameState.isStoryMode) {
+
+                document.getElementById("game-status").textContent =
+                    "Story Mode requires a database connection. Please try again later.";
+
+                return;
+            }
+
+            startLocalPuzzle();
+
+            setConnectionWarning(true);
+
+            document.getElementById("game-status").textContent =
+                "Visit-only puzzle started.";
+
+            return;
+        }
+
         document.getElementById("game-status").textContent =
             error.message || "Unable to start the puzzle.";
 
@@ -427,6 +459,7 @@ function applyServerPuzzle(result) {
     }
 
     gameState.connectionMode = "server";
+    setConnectionWarning(false);
 
     gameState.sessionId = result.sessionId;
     gameState.puzzleId = result.puzzleId;
