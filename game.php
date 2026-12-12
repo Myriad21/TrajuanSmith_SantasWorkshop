@@ -47,7 +47,7 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <script src="JS/timer.js" defer></script>
     <script src="JS/effects.js" defer></script>
     <script src="JS/audio.js" defer></script>
-    <script src="JS/api.js" defer></script>
+    <script src="JS/api.js?v=2" defer></script>
     <script src="JS/auth.js" defer></script>
     <script src="JS/game.js?v=story-victory-1" defer></script>
 </head>
@@ -168,6 +168,14 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
 
         <section class="game-area">
             <h2>Sliding Puzzle</h2>
+
+            <div id="connection-warning" role="status" hidden>
+                <strong>Visit-Only Mode</strong>
+                <p>
+                    Database connection unavailable.
+                    Progress, rewards and scores will not be saved.
+                </p>
+            </div>
 
             <div class="game-stats">
                 <div>
