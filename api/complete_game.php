@@ -15,6 +15,7 @@ require_once __DIR__ . "/../includes/database.php";
 require_once __DIR__ . "/../includes/puzzle_validation.php";
 require_once __DIR__ . "/../includes/adaptive_repository.php";
 require_once __DIR__ . "/../includes/magic_repository.php";
+require_once __DIR__ . "/../includes/gift_repository.php";
 
 requireRequestMethod("POST");
 
@@ -466,7 +467,14 @@ try {
     // Include Story Mode progression in the response
     $completionResult["story"] = $storyResult;
 
-    // Gift reward integration remains separate.
+    // Award account-bound gifts after all completion records are validated
+    $giftResult = awardGiftAchievements(
+        $pdo,
+        $userId,
+        $completionResult
+    );
+
+    $completionResult["gifts"] = $giftResult;
 
     // Permanently save the completed game and rewards
     $pdo->commit();

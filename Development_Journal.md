@@ -279,6 +279,21 @@ Database records confirmed that completed chapters remained associated with thei
 
 Story Mode is now integrated with the main gameplay lifecycle, with centralized server-side progression management and persistent account-specific chapter records.
 
+## December 11, 2026 — Gift Achievement Backend
+
+**Developer:** Hien Dao
+
+- Added a gift achievement repository for account-bound, duplicate-safe awards.
+- Integrated gift eligibility into `api/complete_game.php` after validated Story Mode progression and before the existing database transaction commits.
+- Award rules now cover first puzzle, all three puzzle modes, ten completed puzzles, all three story chapters, Hard puzzles at 6×6 or larger, and Normal/Hard puzzles completed without assistance.
+- Reused the existing `sw_gift_achievements` inventory table and completion response data so earned gifts appear on the profile.
+- Guests and abandoned or visit-only sessions remain excluded because completion awards require an authenticated player and a session that is validated and marked completed.
+
+**Testing:**
+
+- Added focused eligibility tests for Candy, Christmas Tree, Reindeer, Sleigh, Grinch, Scrooge, and assisted-puzzle rejection.
+- Added PHP syntax validation for the gift repository and completion API.
+
 ## December 11, 2026 — Profile Performance Summary
 
 **Developer:** Hien Dao
