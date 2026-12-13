@@ -22,6 +22,33 @@ body {
     min-height: 100vh;
 }
 
+/* Festive day and night backgrounds */
+
+body.game-page {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+body.game-page.profile-day {
+    background-image:
+        linear-gradient(
+            rgba(13, 33, 27, 0.35),
+            rgba(13, 33, 27, 0.65)
+        ),
+        url("../assets/images/background/bright-snowy-bg.jpg");
+}
+
+body.game-page.profile-night {
+    background-image:
+        linear-gradient(
+            rgba(4, 10, 28, 0.55),
+            rgba(4, 10, 28, 0.78)
+        ),
+        url("../assets/images/background/dark-winter-bg.jpg");
+}
+
 /* Game header */
 
 .game-header {

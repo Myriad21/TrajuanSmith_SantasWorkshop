@@ -383,3 +383,84 @@ Synchronized the deployed database schema by creating the missing table. Reteste
 
 - Checked PHP syntax for `leaderboard.php`, `api/leaderboard.php`, and `includes/leaderboard_repository.php`.
 - Checked JavaScript syntax for `js/leaderboard.js`.
+
+
+### — Gift Achievement Integration and Interface Improvements
+
+**Developer:** Trajuan Smith
+
+**Objective:** Enhance the existing gift achievement system implemented by Hien by improving player feedback, accessibility, and error handling.
+
+**Implementation:**
+- Reviewed the existing gift achievement repository, eligibility conditions, database persistence, and profile integration.
+- Replaced delayed browser tooltips with custom cursor-following tooltips.
+- Displayed unlock requirements for locked gifts and achievement confirmations for earned gifts.
+- Added keyboard-accessible gift tooltips and viewport boundary protection.
+- Implemented in-game achievement notifications using existing gift images and server-confirmed achievement results.
+- Added support for simultaneous notifications with automatic dismissal after eight seconds.
+- Implemented a gift inventory unavailable warning to prevent database query failures from incorrectly displaying earned gifts as locked.
+- Preserved Hien's existing achievement eligibility rules and database architecture.
+
+**Testing:**
+- Verified all six gift achievements: Candy, Christmas Tree, Grinch, Reindeer, Scrooge, and Sleigh.
+- Verified simultaneous achievement notifications, duplicate prevention, persistent inventory, and account isolation.
+- Confirmed that visit-only gameplay does not award persistent achievements.
+- Simulated a gift inventory query failure and verified that the remaining profile functionality continued working.
+- Confirmed normal inventory functionality after removing the failure simulation.
+
+**Status:** Completed.
+
+### — Global Festive Theme Integration
+
+**Developer:** Trajuan Smith
+
+**Objective:** Extend the existing festive day/night theme system to gameplay and satisfy the assignment's automatic theme selection and threshold testing requirements.
+
+**Implementation:**
+- Reviewed Hien's existing profile-based day/night theme implementation.
+- Created a centralized theme management module in `JS/theme.js`.
+- Implemented automatic theme selection using the player's local time and time zone.
+- Extended the existing Winter Day and Winter Night backgrounds to the gameplay page.
+- Implemented automatic theme reevaluation every 60 seconds and when returning to the browser tab.
+- Recorded the selected theme, local time, timestamp, time zone, hour, and selection rule at puzzle start.
+- Integrated theme recording into authenticated, Story Mode, guest, and visit-only gameplay.
+- Preserved existing gameplay functionality, puzzle state, and visual effects.
+
+**Testing:**
+- Successfully passed all seven time boundary tests.
+- Verified transitions at 6:00 AM and 6:00 PM.
+- Verified theme changes without interrupting active gameplay.
+- Verified responsive layouts and basic keyboard accessibility in both themes.
+- Confirmed successful puzzle completion and persistent rewards after theme integration.
+
+**Additional bug encountered:**
+
+The leaderboard displayed HTTP 404 and JavaScript MIME-type errors. The profile navigation dropdown was also unresponsive.
+
+**Resolution:**
+
+Corrected the case-sensitive JavaScript directory references from `js/` to `JS/`. Verified that leaderboard scripts and the profile navigation dropdown worked correctly afterward.
+
+**Status:** Completed.
+
+### — Final Profile and Leaderboard Verification
+
+**Developer:** Trajuan Smith
+
+**Objective:** Perform final integration testing of the profile, performance statistics, game history, and leaderboard systems implemented by Hien.
+
+**Testing and Verification:**
+- Verified player completion rates and average elapsed times against MariaDB records.
+- Verified completed, abandoned, and active game session statuses.
+- Tested game history ordering, pagination, and account isolation.
+- Verified integration with Magic Stars, gift achievements, Story Mode progression, and festive themes.
+- Tested all 15 leaderboard board size and difficulty combinations.
+- Verified leaderboard rankings against completed game session records.
+- Confirmed that active and abandoned games are excluded from leaderboard rankings.
+- Verified leaderboard updates following successful puzzle completion.
+- Confirmed that the corrected JavaScript paths restored profile dropdown functionality.
+- Verified responsive layouts and navigation functionality.
+
+**Known Limitation:** Sessions interrupted without an explicit abandonment request may remain marked as playing, affecting the player's overall completion rate.
+
+**Status:** Completed. No additional code changes required.

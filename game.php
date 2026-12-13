@@ -42,6 +42,7 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <link rel="stylesheet" href="css/game.css?v=<?= filemtime(__DIR__ . '/css/game.css') ?>">
     <link rel="stylesheet" href="css/animations.css">
 
+    <script src="JS/theme.js?v=2" defer></script>
     <script src="JS/puzzle.js" defer></script>
     <script src="JS/ui.js?v=story-victory-1" defer></script>
     <script src="JS/timer.js" defer></script>
@@ -49,10 +50,10 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <script src="JS/audio.js" defer></script>
     <script src="JS/api.js?v=2" defer></script>
     <script src="JS/auth.js" defer></script>
-    <script src="JS/game.js?v=achievement-toast-1" defer></script>
+    <script src="JS/game.js?v=festive-theme-2" defer></script>
 </head>
 
-<body>
+<body class="game-page">
 
     <div id="snow-container" aria-hidden="true"></div>
 
