@@ -99,6 +99,7 @@ try {
     }
 
     $earnedGiftKeys = [];
+    $giftInventoryAvailable = true;
     try {
         $giftStatement = $database->prepare(
             'SELECT gift_key
@@ -114,6 +115,11 @@ try {
     } catch (PDOException $exception) {
         // The inventory remains locked until the gift table is deployed.
         $earnedGiftKeys = [];
+        $giftInventoryAvailable = false;
+
+        error_log(
+            "Gift inventory error: " . $exception->getMessage()
+        );
     }
 
     $database->beginTransaction();
@@ -248,6 +254,26 @@ $rewardFiles = glob(
     GLOB_BRACE
 ) ?: [];
 sort($rewardFiles, SORT_STRING);
+
+$giftRequirements = [
+    'candy' =>
+        'Complete your first puzzle.',
+
+    'christmas-tree' =>
+        'Complete a puzzle in all three puzzle modes.',
+
+    'grinch' =>
+        'Complete a Hard puzzle with a board size of 6x6 or larger.',
+
+    'reindeer' =>
+        'Successfully complete 10 puzzles.',
+
+    'scrooge' =>
+        'Complete a Normal or Hard puzzle without using Holiday Magic.',
+
+    'sleigh' =>
+        'Complete all three Story Mode chapters.'
+];
 
 $giftItems = [];
 foreach ($rewardFiles as $rewardFile) {
@@ -570,21 +596,49 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
 
             <section class="profile-panel gift-panel" aria-labelledby="gift-heading">
                 <h2 id="gift-heading">Gift Collection</h2>
-                <div class="gift-grid">
-                    <?php foreach ($giftItems as $gift): ?>
-                        <?php
-                        $isEarned = isset($earnedGiftKeys[$gift['key']]);
-                        ?>
-                        <div class="gift-item <?= $isEarned ? 'is-earned' : 'is-locked' ?>"
-                             title="<?= $isEarned ? 'Achieved' : 'Not yet achieved' ?>">
-                            <img
-                                src="<?= htmlspecialchars($gift['src'], ENT_QUOTES, 'UTF-8') ?>"
-                                alt="<?= $isEarned ? htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') . ' gift achieved' : htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') . ' gift not yet achieved' ?>"
-                            >
-                            <span><?= htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') ?></span>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+
+                <?php if (!$giftInventoryAvailable): ?>
+
+                    <div class="gift-inventory-warning" role="status">
+
+                        <strong>Gift Collection Unavailable</strong>
+
+                        <p>
+                            Your gift collection could not be loaded.
+                            Please try again later.
+                        </p>
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="gift-grid">
+                        <?php foreach ($giftItems as $gift): ?>
+                            <?php
+                            $isEarned = isset($earnedGiftKeys[$gift['key']]);
+
+                            $requirement = $giftRequirements[$gift['key']]
+                                ?? 'Complete the achievement requirements.';
+
+                            $tooltipText = $isEarned
+                                ? 'Achieved! ' . $requirement
+                                : $requirement;
+                            ?>
+
+                            <div class="gift-item <?= $isEarned ? 'is-earned' : 'is-locked' ?>"
+                                data-tooltip="<?= htmlspecialchars($tooltipText, ENT_QUOTES, 'UTF-8') ?>"
+                                tabindex="0"
+                                aria-label="<?= htmlspecialchars($gift['label'] . ': ' . $tooltipText, ENT_QUOTES, 'UTF-8') ?>">
+                                <img
+                                    src="<?= htmlspecialchars($gift['src'], ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= $isEarned ? htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') . ' gift achieved' : htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') . ' gift not yet achieved' ?>"
+                                >
+                                <span><?= htmlspecialchars($gift['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                <?php endif; ?>
             </section>
         </div>
     </main>

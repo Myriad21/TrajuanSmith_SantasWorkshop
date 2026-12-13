@@ -49,7 +49,7 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
     <script src="JS/audio.js" defer></script>
     <script src="JS/api.js?v=2" defer></script>
     <script src="JS/auth.js" defer></script>
-    <script src="JS/game.js?v=story-victory-1" defer></script>
+    <script src="JS/game.js?v=achievement-toast-1" defer></script>
 </head>
 
 <body>
@@ -350,6 +350,13 @@ if ($isAuthenticated && empty($_SESSION["csrf_token"])) {
             aria-describedby="victory-description">
 
         <div id="confetti-container" aria-hidden="true"></div>
+
+        <!-- Gift achievement notifications -->
+        <div id="achievement-notifications"
+            role="status"
+            aria-live="polite"
+            aria-atomic="false">
+        </div>
 
         <div class="victory-content">
 

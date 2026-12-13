@@ -161,6 +161,107 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+// Gift achievement tooltips
+
+const giftTooltip = document.createElement("div");
+
+giftTooltip.className = "gift-tooltip";
+giftTooltip.hidden = true;
+giftTooltip.setAttribute("aria-hidden", "true");
+
+document.body.appendChild(giftTooltip);
+
+function positionGiftTooltip(x, y) {
+
+    const offset = 14;
+    const margin = 8;
+
+    const tooltipWidth = giftTooltip.offsetWidth;
+    const tooltipHeight = giftTooltip.offsetHeight;
+
+    let left = x + offset;
+    let top = y + offset;
+
+    // Prevent the tooltip from leaving the screen.
+
+    if (left + tooltipWidth > window.innerWidth - margin) {
+        left = window.innerWidth - tooltipWidth - margin;
+    }
+
+    if (top + tooltipHeight > window.innerHeight - margin) {
+        top = y - tooltipHeight - offset;
+    }
+
+    giftTooltip.style.left = `${Math.max(margin, left)}px`;
+    giftTooltip.style.top = `${Math.max(margin, top)}px`;
+}
+
+function showGiftTooltip(gift, x, y) {
+
+    giftTooltip.textContent = gift.dataset.tooltip;
+
+    giftTooltip.classList.toggle(
+        "is-earned",
+        gift.classList.contains("is-earned")
+    );
+
+    giftTooltip.hidden = false;
+
+    positionGiftTooltip(x, y);
+}
+
+function hideGiftTooltip() {
+    giftTooltip.hidden = true;
+}
+
+document.querySelectorAll(".gift-item[data-tooltip]")
+    .forEach(gift => {
+
+        gift.addEventListener("mouseenter", function (event) {
+
+            showGiftTooltip(
+                gift,
+                event.clientX,
+                event.clientY
+            );
+        });
+
+        gift.addEventListener("mousemove", function (event) {
+
+            positionGiftTooltip(
+                event.clientX,
+                event.clientY
+            );
+        });
+
+        gift.addEventListener("mouseleave", hideGiftTooltip);
+
+        // Keyboard accessibility.
+
+        gift.addEventListener("focus", function () {
+
+            const rect = gift.getBoundingClientRect();
+
+            showGiftTooltip(
+                gift,
+                rect.left + rect.width / 2,
+                rect.bottom
+            );
+        });
+
+        gift.addEventListener("blur", hideGiftTooltip);
+
+        gift.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                hideGiftTooltip();
+            }
+        });
+    });
+
+window.addEventListener("scroll", hideGiftTooltip, true);
+window.addEventListener("resize", hideGiftTooltip);
+
     const hour = new Date().getHours();
     const isNight = hour < 6 || hour >= 18;
 
