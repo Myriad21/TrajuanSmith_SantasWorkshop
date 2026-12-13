@@ -184,6 +184,7 @@ function initializeGame() {
     gameState.elapsedTime = 0;
 
     gameState.status = "ready";
+    gameState.themeRecord = null;
     setConnectionWarning(false);
 
     renderBoard(
@@ -416,6 +417,17 @@ async function shuffleAndPlay() {
     }
 }
 
+// Record the festive theme selected at puzzle start.
+
+function recordGameTheme() {
+
+    const date = new Date();
+
+    applyFestiveTheme(date);
+
+    gameState.themeRecord = createFestiveThemeRecord(date);
+}
+
 function applyServerPuzzle(result) {
 
     if (
@@ -508,6 +520,8 @@ function applyServerPuzzle(result) {
 
     gameState.status = "playing";
 
+    recordGameTheme();
+
     renderBoard(
         gameState.board,
         gameState.boardSize
@@ -576,6 +590,8 @@ function startLocalPuzzle() {
     gameState.elapsedTime = 0;
 
     gameState.status = "playing";
+
+    recordGameTheme();
 
     renderBoard(
         gameState.board,

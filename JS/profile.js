@@ -262,9 +262,4 @@ document.querySelectorAll(".gift-item[data-tooltip]")
 window.addEventListener("scroll", hideGiftTooltip, true);
 window.addEventListener("resize", hideGiftTooltip);
 
-    const hour = new Date().getHours();
-    const isNight = hour < 6 || hour >= 18;
-
-    document.body.classList.toggle("profile-day", !isNight);
-    document.body.classList.toggle("profile-night", isNight);
 });

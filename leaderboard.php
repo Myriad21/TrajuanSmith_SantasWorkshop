@@ -41,8 +41,8 @@ function formatLeaderboardTime(int $totalSeconds): string
     <title>Nice List - Santa's Workshop</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/leaderboard.css">
-    <script src="js/auth.js" defer></script>
-    <script src="js/leaderboard.js" defer></script>
+    <script src="JS/auth.js" defer></script>
+    <script src="JS/leaderboard.js" defer></script>
 </head>
 <body class="leaderboard-page">
     <header class="site-header">
