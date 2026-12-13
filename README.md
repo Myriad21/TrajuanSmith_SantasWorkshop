@@ -999,6 +999,44 @@ Additional development decisions, bug resolutions, and testing checkpoints are r
 
 ---
 
+### Final Regression Testing
+
+A final regression review was conducted against the Project 3 grading rubric, covering puzzle mechanics, adaptive difficulty, API validation, database integrity, accessibility, responsive design, and undergraduate custom features.
+
+| Automated Test Suite | Passed | Failed |
+|---|---:|---:|
+| Puzzle Validation | 523 | 0 |
+| Adaptive Difficulty | 128 | 0 |
+| Hint Generation | 783 | 0 |
+| Gift Achievements | 7 | 0 |
+| Holiday Magic Database Integration | 222 | 0 |
+| API Rejection Tests | 4 | 0 |
+| **Total** | **1,667** | **0** |
+
+Additional database-backed adaptive difficulty testing verified the architecture-anchor scenario involving three completed runs and an abandoned fourth run.
+
+#### Automated Test Results
+
+![Automated Test Results](docs/screenshots/test-automated-results.webp)
+
+#### Adaptive Difficulty Architecture Anchor
+
+![Adaptive Difficulty Tests](docs/screenshots/test-adaptive-anchor.webp)
+
+#### API Validation and Rejection
+
+![API Rejection Tests](docs/screenshots/test-api-rejection.webp)
+
+All four malformed or invalid API requests returned the expected HTTP 400 responses without interrupting normal gameplay.
+
+#### Holiday Magic Database Integrity
+
+![Holiday Magic Integrity Tests](docs/screenshots/test-magic-integrity.webp)
+
+All 222 database integration assertions passed, including transaction rollback, balance restoration, assistance usage restoration, ledger integrity, and temporary test record cleanup.
+
+The database-dependent tests were executed using the CODD server environment.
+
 ## Development Team
 
 Santa's Workshop was developed collaboratively by two undergraduate Computer Science students at Georgia State University.
