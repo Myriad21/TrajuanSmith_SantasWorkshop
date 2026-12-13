@@ -118,6 +118,15 @@ function formatLeaderboardTime(int $totalSeconds): string
                             <option value="hard">Hard</option>
                         </select>
                     </label>
+
+                    <label class="leaderboard-filter" for="assistance-filter">
+                        Assistance
+                        <select id="assistance-filter" name="assistance">
+                            <option value="all">All results</option>
+                            <option value="assisted">Assisted</option>
+                            <option value="unassisted">Unassisted</option>
+                        </select>
+                    </label>
                 </div>
             </div>
 

@@ -8,6 +8,7 @@ requireRequestMethod("GET");
 
 $boardSize = null;
 $difficulty = null;
+$assistance = null;
 
 if (($boardSizeValue = $_GET["boardSize"] ?? "all") !== "all") {
     if (
@@ -34,12 +35,24 @@ if (($difficultyValue = $_GET["difficulty"] ?? "all") !== "all") {
     $difficulty = $difficultyValue;
 }
 
+if (($assistanceValue = $_GET["assistance"] ?? "all") !== "all") {
+    if (!in_array($assistanceValue, ["assisted", "unassisted"], true)) {
+        sendJsonResponse(400, [
+            "success" => false,
+            "error" => "invalid_assistance",
+            "message" => "Unsupported assistance filter."
+        ]);
+    }
+    $assistance = $assistanceValue;
+}
+
 try {
     $database = getDatabaseConnection();
     $rows = getLeaderboardRows(
         $database,
         $boardSize,
-        $difficulty
+        $difficulty,
+        $assistance
     );
 
     sendJsonResponse(200, [

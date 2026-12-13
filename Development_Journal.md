@@ -464,3 +464,18 @@ Corrected the case-sensitive JavaScript directory references from `js/` to `JS/`
 **Known Limitation:** Sessions interrupted without an explicit abandonment request may remain marked as playing, affecting the player's overall completion rate.
 
 **Status:** Completed. No additional code changes required.
+
+## December 13, 2026 — Assisted and Unassisted Leaderboard Filter
+
+**Developer:** Hien Dao
+
+- Added an assistance filter to the Nice List leaderboard.
+- Added All Results, Assisted, and Unassisted options.
+- Filtered completed sessions using the persisted assistance flag and hint or preview usage.
+- Combined the assistance filter with existing board-size and difficulty filters.
+
+**Testing:**
+
+- Checked PHP syntax for the leaderboard page, API, repository, and test script.
+- Checked JavaScript syntax for the assistance filter behavior.
+- Verified the repository test includes assisted and unassisted result queries.

@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const boardSizeSelect = document.getElementById("board-size-filter");
     const difficultySelect = document.getElementById("difficulty-filter");
+    const assistanceSelect = document.getElementById("assistance-filter");
     const tableBody = document.getElementById("leaderboard-table-body");
     const statusElement = document.getElementById("leaderboard-status");
 
@@ -42,9 +43,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const boardSize = boardSizeSelect?.value || "all";
         const difficulty = difficultySelect?.value || "all";
+        const assistance = assistanceSelect?.value || "all";
         const parameters = new URLSearchParams({
             boardSize,
-            difficulty
+            difficulty,
+            assistance
         });
 
         if (statusElement) {
@@ -112,5 +115,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     boardSizeSelect?.addEventListener("change", loadLeaderboard);
     difficultySelect?.addEventListener("change", loadLeaderboard);
+    assistanceSelect?.addEventListener("change", loadLeaderboard);
     loadLeaderboard();
 });

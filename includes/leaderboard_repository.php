@@ -6,7 +6,8 @@
 function getLeaderboardRows(
     PDO $database,
     ?int $boardSize = null,
-    ?string $difficulty = null
+    ?string $difficulty = null,
+    ?string $assistance = null
 ): array {
     $whereClauses = ["gs.status = 'completed'"];
     $parameters = [];
@@ -19,6 +20,20 @@ function getLeaderboardRows(
     if ($difficulty !== null) {
         $whereClauses[] = "pc.difficulty = :difficulty";
         $parameters["difficulty"] = $difficulty;
+    }
+
+    if ($assistance === "assisted") {
+        $whereClauses[] = "(
+            gs.assistance_used = TRUE
+            OR gs.hints_used > 0
+            OR gs.previews_used > 0
+        )";
+    } elseif ($assistance === "unassisted") {
+        $whereClauses[] = "(
+            gs.assistance_used = FALSE
+            AND gs.hints_used = 0
+            AND gs.previews_used = 0
+        )";
     }
 
     $statement = $database->prepare(

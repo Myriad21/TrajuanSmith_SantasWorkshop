@@ -18,8 +18,20 @@ try {
         null,
         "normal"
     );
+    $assistedRows = getLeaderboardRows(
+        $database,
+        null,
+        null,
+        "assisted"
+    );
+    $unassistedRows = getLeaderboardRows(
+        $database,
+        null,
+        null,
+        "unassisted"
+    );
 
-    foreach ([$allRows, $boardRows, $difficultyRows] as $rows) {
+    foreach ([$allRows, $boardRows, $difficultyRows, $assistedRows, $unassistedRows] as $rows) {
         $previousElapsed = null;
         $previousMoves = null;
 
@@ -62,6 +74,8 @@ try {
     echo "All: " . count($allRows) . " players\n";
     echo "4x4: " . count($boardRows) . " players\n";
     echo "Normal: " . count($difficultyRows) . " players\n";
+    echo "Assisted: " . count($assistedRows) . " players\n";
+    echo "Unassisted: " . count($unassistedRows) . " players\n";
     exit(0);
 } catch (Throwable $error) {
     echo "[FAIL] " . $error->getMessage() . "\n";
