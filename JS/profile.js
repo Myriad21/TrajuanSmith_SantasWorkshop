@@ -5,24 +5,184 @@ document.addEventListener("DOMContentLoaded", function () {
     const previousButton = document.getElementById("performance-prev");
     const nextButton = document.getElementById("performance-next");
     const pageStatus = document.getElementById("performance-page-status");
+    const filterButtons = Array.from(
+        document.querySelectorAll(".performance-filter")
+    );
+    const tableBody = document.getElementById("performance-table-body");
     const rowsPerPage = 10;
     let currentPage = 0;
+    const filterValues = new Map();
+
+    const filterMenu = document.createElement("div");
+    filterMenu.className = "performance-filter-menu";
+    filterMenu.setAttribute("role", "menu");
+    filterMenu.hidden = true;
+    document.body.appendChild(filterMenu);
+
+    let activeFilterButton = null;
+
+    function closeFilterMenu() {
+        filterMenu.hidden = true;
+        if (activeFilterButton) {
+            activeFilterButton.setAttribute("aria-expanded", "false");
+        }
+        activeFilterButton = null;
+    }
+
+    function positionFilterMenu(button) {
+        const rect = button.getBoundingClientRect();
+        const menuWidth = 180;
+        const left = Math.min(
+            window.innerWidth - menuWidth - 8,
+            Math.max(8, rect.right - menuWidth)
+        );
+        const top = rect.bottom + 6;
+
+        filterMenu.style.left = `${left}px`;
+        filterMenu.style.top = `${top}px`;
+    }
+
+    function openFilterMenu(button) {
+        if (activeFilterButton === button) {
+            closeFilterMenu();
+            return;
+        }
+
+        closeFilterMenu();
+        activeFilterButton = button;
+        button.setAttribute("aria-expanded", "true");
+        filterMenu.replaceChildren();
+
+        const options = (button.dataset.options || "")
+            .split("|")
+            .map(function (entry) {
+                const separator = entry.indexOf(":");
+                return {
+                    value: entry.slice(0, separator),
+                    label: entry.slice(separator + 1)
+                };
+            });
+
+        const selectedValue =
+            filterValues.get(button.dataset.filterColumn) || "all";
+
+        options.forEach(function (option) {
+            const optionButton = document.createElement("button");
+            optionButton.type = "button";
+            optionButton.className = "performance-filter-option";
+            optionButton.setAttribute("role", "menuitem");
+            optionButton.dataset.value = option.value;
+            optionButton.textContent =
+                (option.value === selectedValue ? "\u2713 " : "") +
+                option.label;
+
+            optionButton.addEventListener("click", function () {
+                filterValues.set(
+                    button.dataset.filterColumn,
+                    option.value
+                );
+                button.classList.toggle(
+                    "is-active",
+                    option.value !== "all"
+                );
+                closeFilterMenu();
+                currentPage = 0;
+                renderPerformancePage();
+            });
+
+            filterMenu.appendChild(optionButton);
+        });
+
+        filterMenu.hidden = false;
+        positionFilterMenu(button);
+    }
+
+    function getFilteredRows() {
+        return performanceRows.filter(function (row) {
+            return filterButtons.every(function (button) {
+                const selectedValue =
+                    filterValues.get(button.dataset.filterColumn) || "all";
+                if (selectedValue === "all") {
+                    return true;
+                }
+
+                const column = button.dataset.filterColumn;
+                const columnMap = {
+                    status: "status",
+                    puzzleMode: "puzzleMode",
+                    boardSize: "boardSize",
+                    difficulty: "difficulty",
+                    assistance: "assistance"
+                };
+
+                return row.dataset[columnMap[column]] === selectedValue;
+            });
+        });
+    }
+
+    function removeDynamicEmptyRow() {
+        const emptyRow = tableBody?.querySelector(
+            ".performance-filter-empty-row"
+        );
+        if (emptyRow) {
+            emptyRow.remove();
+        }
+    }
 
     function renderPerformancePage() {
         if (performanceRows.length === 0) {
             if (pageStatus) {
                 pageStatus.textContent = "No games";
             }
+            if (previousButton) {
+                previousButton.disabled = true;
+            }
+            if (nextButton) {
+                nextButton.disabled = true;
+            }
             return;
         }
 
-        const pageCount = Math.ceil(performanceRows.length / rowsPerPage);
+        const filteredRows = getFilteredRows();
+        removeDynamicEmptyRow();
+
+        if (filteredRows.length === 0) {
+            performanceRows.forEach(function (row) {
+                row.hidden = true;
+            });
+
+            if (tableBody) {
+                const emptyRow = document.createElement("tr");
+                emptyRow.className =
+                    "performance-empty-row performance-filter-empty-row";
+                emptyRow.innerHTML =
+                    '<td colspan="6">No games match these filters.</td>';
+                tableBody.appendChild(emptyRow);
+            }
+
+            if (pageStatus) {
+                pageStatus.textContent = "No matching games";
+            }
+            if (previousButton) {
+                previousButton.disabled = true;
+            }
+            if (nextButton) {
+                nextButton.disabled = true;
+            }
+            return;
+        }
+
+        const pageCount = Math.ceil(filteredRows.length / rowsPerPage);
         currentPage = Math.min(currentPage, pageCount - 1);
         const startIndex = currentPage * rowsPerPage;
         const endIndex = startIndex + rowsPerPage;
 
         performanceRows.forEach((row, index) => {
-            row.hidden = index < startIndex || index >= endIndex;
+            const filteredIndex = filteredRows.indexOf(row);
+            row.hidden =
+                filteredIndex === -1 ||
+                filteredIndex < startIndex ||
+                filteredIndex >= endIndex;
         });
 
         if (pageStatus) {
@@ -50,9 +210,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (nextButton) {
         nextButton.addEventListener("click", function () {
-            const pageCount = Math.ceil(
-                performanceRows.length / rowsPerPage
-            );
+            const filteredRows = getFilteredRows();
+            const pageCount = Math.ceil(filteredRows.length / rowsPerPage);
 
             if (currentPage < pageCount - 1) {
                 currentPage++;
@@ -60,6 +219,28 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     }
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            openFilterMenu(button);
+        });
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            activeFilterButton &&
+            !filterMenu.contains(event.target) &&
+            !activeFilterButton.contains(event.target)
+        ) {
+            closeFilterMenu();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeFilterMenu();
+        }
+    });
 
     renderPerformancePage();
 

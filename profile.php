@@ -76,6 +76,9 @@ try {
             gs.status,
             gs.elapsed_time,
             gs.started_at,
+            gs.assistance_used,
+            gs.hints_used,
+            gs.previews_used,
             pc.puzzle_mode,
             pc.board_size,
             pc.difficulty
@@ -94,7 +97,11 @@ try {
             'started_at' => (string) $gameSession['started_at'],
             'puzzle_mode' => (string) $gameSession['puzzle_mode'],
             'board_size' => (int) $gameSession['board_size'],
-            'difficulty' => (string) $gameSession['difficulty']
+            'difficulty' => (string) $gameSession['difficulty'],
+            'assistance_used' =>
+                (bool) $gameSession['assistance_used'] ||
+                (int) $gameSession['hints_used'] > 0 ||
+                (int) $gameSession['previews_used'] > 0
         ];
     }
 
@@ -215,12 +222,16 @@ $storyComplete = $storyProgress[1] === 'completed'
 
 $totalGameCount = count($gameSessions);
 $completedGameCount = 0;
+$abandonedGameCount = 0;
 $endedElapsedTotal = 0;
 $endedGameCount = 0;
 
 foreach ($gameSessions as $gameSession) {
     if ($gameSession['status'] === 'completed') {
         $completedGameCount++;
+    }
+    if ($gameSession['status'] === 'abandoned') {
+        $abandonedGameCount++;
     }
 
     if ($gameSession['status'] !== 'playing') {
@@ -513,6 +524,16 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                 <section class="performance-section" aria-labelledby="performance-heading">
                     <h2 id="performance-heading">Performance</h2>
                     <div class="performance-summary" aria-label="Performance summary">
+                        <div class="performance-count-stat">
+                            <strong class="performance-count-total">
+                                Total <?= $totalGameCount ?>
+                            </strong>
+                            <span class="performance-count-breakdown">
+                                (<span class="performance-count-completed"><?= $completedGameCount ?> Completed</span>
+                                /
+                                <span class="performance-count-abandoned"><?= $abandonedGameCount ?> Abandoned</span>)
+                            </span>
+                        </div>
                         <div class="performance-stat">
                             <span>Average elapsed time</span>
                             <strong id="average-elapsed-time">
@@ -536,17 +557,88 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                             </caption>
                             <thead>
                                 <tr>
-                                    <th scope="col">Status</th>
+                                    <th scope="col" class="performance-filter-heading">
+                                        <span class="performance-column-heading">
+                                            <span>Status</span>
+                                            <button
+                                                type="button"
+                                                id="performance-status-filter"
+                                                class="performance-filter"
+                                                data-filter-column="status"
+                                                data-options="all:All statuses|playing:Playing|completed:Completed|abandoned:Abandoned"
+                                                aria-label="Filter game history by status"
+                                                aria-haspopup="menu"
+                                                aria-expanded="false"
+                                            ><span aria-hidden="true">&#9660;</span></button>
+                                        </span>
+                                    </th>
                                     <th scope="col">Elapsed time</th>
-                                    <th scope="col">Puzzle mode</th>
-                                    <th scope="col">Board size</th>
-                                    <th scope="col">Difficulty</th>
+                                    <th scope="col" class="performance-filter-heading">
+                                        <span class="performance-column-heading">
+                                            <span>Puzzle mode</span>
+                                            <button
+                                                type="button"
+                                                id="performance-mode-filter"
+                                                class="performance-filter"
+                                                data-filter-column="puzzleMode"
+                                                data-options="all:All modes|village:Christmas Village|workshop:Santa&apos;s Workshop|forest:Enchanted Forest"
+                                                aria-label="Filter game history by puzzle mode"
+                                                aria-haspopup="menu"
+                                                aria-expanded="false"
+                                            ><span aria-hidden="true">&#9660;</span></button>
+                                        </span>
+                                    </th>
+                                    <th scope="col" class="performance-filter-heading">
+                                        <span class="performance-column-heading">
+                                            <span>Board size</span>
+                                            <button
+                                                type="button"
+                                                id="performance-board-filter"
+                                                class="performance-filter"
+                                                data-filter-column="boardSize"
+                                                data-options="all:All sizes|3:3x3|4:4x4|6:6x6|8:8x8|10:10x10"
+                                                aria-label="Filter game history by board size"
+                                                aria-haspopup="menu"
+                                                aria-expanded="false"
+                                            ><span aria-hidden="true">&#9660;</span></button>
+                                        </span>
+                                    </th>
+                                    <th scope="col" class="performance-filter-heading">
+                                        <span class="performance-column-heading">
+                                            <span>Difficulty</span>
+                                            <button
+                                                type="button"
+                                                id="performance-difficulty-filter"
+                                                class="performance-filter"
+                                                data-filter-column="difficulty"
+                                                data-options="all:All difficulties|easy:Easy|normal:Normal|hard:Hard"
+                                                aria-label="Filter game history by difficulty"
+                                                aria-haspopup="menu"
+                                                aria-expanded="false"
+                                            ><span aria-hidden="true">&#9660;</span></button>
+                                        </span>
+                                    </th>
+                                    <th scope="col" class="performance-filter-heading">
+                                        <span class="performance-column-heading">
+                                            <span>Assistance</span>
+                                            <button
+                                                type="button"
+                                                id="performance-assistance-filter"
+                                                class="performance-filter"
+                                                data-filter-column="assistance"
+                                                data-options="all:All results|assisted:Assisted|unassisted:Unassisted"
+                                                aria-label="Filter game history by assistance"
+                                                aria-haspopup="menu"
+                                                aria-expanded="false"
+                                            ><span aria-hidden="true">&#9660;</span></button>
+                                        </span>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody id="performance-table-body">
                                 <?php if ($gameSessions === []): ?>
                                     <tr class="performance-empty-row">
-                                        <td colspan="5">No puzzles played yet.</td>
+                                        <td colspan="6">No puzzles played yet.</td>
                                     </tr>
                                 <?php else: ?>
                                     <?php foreach ($gameSessions as $gameSession): ?>
@@ -559,8 +651,18 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                                         ];
                                         $modeLabel = $modeLabels[$gameSession['puzzle_mode']] ?? 'Unknown';
                                         $statusLabel = ucfirst($status);
+                                        $assistanceLabel = $gameSession['assistance_used']
+                                            ? 'Assisted'
+                                            : 'Unassisted';
                                         ?>
-                                        <tr class="performance-row" data-session-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
+                                        <tr
+                                            class="performance-row"
+                                            data-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>"
+                                            data-puzzle-mode="<?= htmlspecialchars($gameSession['puzzle_mode'], ENT_QUOTES, 'UTF-8') ?>"
+                                            data-board-size="<?= (int) $gameSession['board_size'] ?>"
+                                            data-difficulty="<?= htmlspecialchars($gameSession['difficulty'], ENT_QUOTES, 'UTF-8') ?>"
+                                            data-assistance="<?= $gameSession['assistance_used'] ? 'assisted' : 'unassisted' ?>"
+                                        >
                                             <td>
                                                 <span class="game-status game-status-<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
                                                     <?= htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8') ?>
@@ -574,6 +676,7 @@ $themeClass = $isNight ? 'profile-night' : 'profile-day';
                                             <td><?= htmlspecialchars($modeLabel, ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= (int) $gameSession['board_size'] ?>x<?= (int) $gameSession['board_size'] ?></td>
                                             <td><?= htmlspecialchars(ucfirst($gameSession['difficulty']), ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($assistanceLabel, ENT_QUOTES, 'UTF-8') ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php endif; ?>

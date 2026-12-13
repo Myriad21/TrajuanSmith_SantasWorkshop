@@ -479,3 +479,19 @@ Corrected the case-sensitive JavaScript directory references from `js/` to `JS/`
 - Checked PHP syntax for the leaderboard page, API, repository, and test script.
 - Checked JavaScript syntax for the assistance filter behavior.
 - Verified the repository test includes assisted and unassisted result queries.
+
+## December 13, 2026 — Profile Performance and Game History Filters
+
+**Developer:** Hien Dao
+
+- Added total games played, completed games, and abandoned games summary cards below the existing profile performance metrics.
+- Styled the games-played count larger and used green and red emphasis for completed and abandoned totals.
+- Added an Assistance column to game history using persisted hint, preview, and assistance data.
+- Added combined filters for status, puzzle mode, board size, difficulty, and assistance.
+- Updated game-history pagination to recalculate page count from filtered results and keep Back and Next navigation functional.
+
+**Testing:**
+
+- Checked PHP syntax for `profile.php`.
+- Checked JavaScript syntax for `js/profile.js`.
+- Verified that assistance is derived consistently from `assistance_used`, `hints_used`, and `previews_used`.
