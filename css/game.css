@@ -780,6 +780,80 @@ body {
     line-height: 1.5;
 }
 
+/* Achievement unlock notifications */
+
+#achievement-notifications {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 320px;
+    max-width: calc(100vw - 40px);
+
+    pointer-events: none;
+}
+
+.achievement-notification {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 14px;
+
+    background-color: #102820;
+    border: 1px solid var(--festive-gold);
+    border-radius: 10px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.45);
+
+    animation: achievement-enter 0.35s ease-out;
+    transition: opacity 0.4s ease,
+                transform 0.4s ease;
+}
+
+.achievement-notification img {
+    width: 52px;
+    height: 52px;
+
+    object-fit: contain;
+}
+
+.achievement-notification strong {
+    display: block;
+
+    color: var(--festive-gold);
+    font-size: 0.95rem;
+}
+
+.achievement-notification p {
+    margin: 5px 0 0;
+
+    color: var(--snow-white);
+    font-size: 0.85rem;
+}
+
+.achievement-notification.is-dismissing {
+    opacity: 0;
+    transform: translateX(25px);
+}
+
+@keyframes achievement-enter {
+    from {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 @keyframes magicHintGlow {
     from {
         box-shadow: inset 0 0 10px #00FF88;
@@ -849,5 +923,10 @@ body {
 
     #puzzle-board .puzzle-tile.movable-tile.magic-hint-tile {
         animation: none;
+    }
+
+    .achievement-notification {
+        animation: none;
+        transition: none;
     }
 }

@@ -906,6 +906,82 @@ async function completeGame() {
     }
 }
 
+// Display newly unlocked gift achievements.
+
+function showAchievementNotifications(result) {
+
+    const newlyAwarded = result?.gifts?.newlyAwarded;
+
+    if (
+        !Array.isArray(newlyAwarded) ||
+        newlyAwarded.length === 0
+    ) {
+        return;
+    }
+
+    const container = document.getElementById(
+        "achievement-notifications"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    const giftNames = {
+        "candy": "Candy",
+        "christmas-tree": "Christmas Tree",
+        "grinch": "Grinch",
+        "reindeer": "Reindeer",
+        "scrooge": "Scrooge",
+        "sleigh": "Sleigh"
+    };
+
+    newlyAwarded.forEach(giftKey => {
+
+        if (!Object.hasOwn(giftNames, giftKey)) {
+            return;
+        }
+
+        const notification = document.createElement("div");
+
+        notification.className = "achievement-notification";
+
+        const image = document.createElement("img");
+
+        image.src = `assets/images/rewards/${giftKey}.png`;
+        image.alt = "";
+
+        const content = document.createElement("div");
+
+        const title = document.createElement("strong");
+
+        title.textContent = "Achievement Unlocked!";
+
+        const message = document.createElement("p");
+
+        message.textContent =
+            `You unlocked ${giftNames[giftKey]}!`;
+
+        content.append(title, message);
+
+        notification.append(image, content);
+
+        container.appendChild(notification);
+
+        // Automatically dismiss after eight seconds.
+
+        setTimeout(() => {
+
+            notification.classList.add("is-dismissing");
+
+            setTimeout(() => {
+                notification.remove();
+            }, 400);
+
+        }, 8000);
+    });
+}
+
 function applyServerCompletion(result) {
 
     if (
@@ -971,6 +1047,8 @@ function applyServerCompletion(result) {
     showVictoryModal(gameState.completionResult);
 
     showCompletionRewards(gameState.completionResult);
+
+    showAchievementNotifications(gameState.completionResult);
 
     playVictoryConfetti();
     playVictorySound();

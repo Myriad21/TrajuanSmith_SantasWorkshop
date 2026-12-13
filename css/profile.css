@@ -512,6 +512,70 @@ body.profile-page.profile-night {
     text-shadow: 0 0 8px rgba(125, 207, 255, 0.35);
 }
 
+/* Gift achievement tooltip */
+
+.gift-tooltip {
+    position: fixed;
+    z-index: 10000;
+
+    max-width: min(260px, calc(100vw - 16px));
+    box-sizing: border-box;
+    padding: 10px 14px;
+
+    background-color: #102820;
+    color: #ffffff;
+
+    border: 1px solid #e6c36a;
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: left;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+
+    pointer-events: none;
+}
+
+.gift-tooltip.is-earned {
+    border-color: #8ed6a0;
+}
+
+.gift-tooltip[hidden] {
+    display: none;
+}
+
+.gift-item:focus-visible {
+    outline: 2px solid #e6c36a;
+    outline-offset: 5px;
+    border-radius: 8px;
+}
+
+/* Gift inventory availability warning */
+
+.gift-inventory-warning {
+    padding: 20px 15px;
+    margin: 15px 0;
+
+    background-color: rgba(180, 130, 40, 0.12);
+
+    border: 1px solid #e6c36a;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.gift-inventory-warning strong {
+    color: #e6c36a;
+    font-size: 1rem;
+}
+
+.gift-inventory-warning p {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
 @media (max-width: 768px) {
     .profile-grid {
         grid-template-columns: 1fr;
