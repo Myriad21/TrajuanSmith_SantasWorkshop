@@ -1,0 +1,8 @@
+CODD Application URL:
+https://codd.cs.gsu.edu/~tsmith413/WebDev/Projects/project03/TrajuanSmith_SantasWorkshop/
+
+GitHub Repository URL:
+https://github.com/Myriad21/TrajuanSmith_SantasWorkshop
+
+Presentation Video URL:
+https://youtu.be/vI2Caue_bEc
