@@ -1017,21 +1017,21 @@ Additional database-backed adaptive difficulty testing verified the architecture
 
 #### Automated Test Results
 
-![Automated Test Results](docs/screenshots/test-automated-results.webp)
+![Automated Test Results](docs/screenshots/test-automated-results.png)
 
 #### Adaptive Difficulty Architecture Anchor
 
-![Adaptive Difficulty Tests](docs/screenshots/test-adaptive-anchor.webp)
+![Adaptive Difficulty Tests](docs/screenshots/test-adaptive-anchor01.png)(docs/screenshots/test-adaptive-anchor02.png)
 
 #### API Validation and Rejection
 
-![API Rejection Tests](docs/screenshots/test-api-rejection.webp)
+![API Rejection Tests](docs/screenshots/test-api-rejection.png)
 
 All four malformed or invalid API requests returned the expected HTTP 400 responses without interrupting normal gameplay.
 
 #### Holiday Magic Database Integrity
 
-![Holiday Magic Integrity Tests](docs/screenshots/test-magic-integrity.webp)
+![Holiday Magic Integrity Tests](docs/screenshots/test-magic-integrity.png)
 
 All 222 database integration assertions passed, including transaction rollback, balance restoration, assistance usage restoration, ledger integrity, and temporary test record cleanup.
 
